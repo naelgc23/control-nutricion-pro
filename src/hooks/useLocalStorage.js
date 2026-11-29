@@ -26,11 +26,13 @@ export function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(initialValue)
   const [ready, setReady] = useState(false)
   const valueRef = useRef(initialValue)
+  const lastLocalWriteAt = useRef(0)
 
   useEffect(() => {
     if (!uid) return undefined
 
     setReady(false)
+    lastLocalWriteAt.current = 0
     const ref = doc(db, 'users', uid, 'data', key)
 
     const unsubscribe = onSnapshot(
@@ -38,7 +40,10 @@ export function useLocalStorage(key, initialValue) {
       (snap) => {
         if (snap.exists()) {
           try {
-            const parsed = JSON.parse(snap.data().json)
+            const data = snap.data()
+            if ((Number(data.updatedAt) || 0) < lastLocalWriteAt.current) return
+
+            const parsed = JSON.parse(data.json)
             valueRef.current = parsed
             setValue(parsed)
           } catch (e) {
@@ -76,14 +81,25 @@ export function useLocalStorage(key, initialValue) {
   const set = useCallback(
     (next) => {
       const resolved = typeof next === 'function' ? next(valueRef.current) : next
+      const previous = valueRef.current
+      const updatedAt = Math.max(Date.now(), lastLocalWriteAt.current + 1)
+      lastLocalWriteAt.current = updatedAt
       valueRef.current = resolved
       setValue(resolved)
 
-      if (!uid) return
-      setDoc(doc(db, 'users', uid, 'data', key), {
+      if (!uid) return Promise.resolve(false)
+      return setDoc(doc(db, 'users', uid, 'data', key), {
         json: JSON.stringify(resolved),
-        updatedAt: Date.now()
-      }).catch((e) => console.error(`Error guardando "${key}"`, e))
+        updatedAt
+      }).then(() => true).catch((error) => {
+        console.error(`Error guardando "${key}"`, error)
+        if (lastLocalWriteAt.current === updatedAt) {
+          lastLocalWriteAt.current = 0
+          valueRef.current = previous
+          setValue(previous)
+        }
+        return false
+      })
     },
     [uid, key]
   )

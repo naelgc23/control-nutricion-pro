@@ -8,6 +8,8 @@ import {
   Trash2,
   X
 } from 'lucide-react';
+import { MEAL_TYPES } from '../constants/mealTypes';
+import { getGoalsForDate } from '../utils/goalHistory';
 import '../styles/Dashboard.css';
 
 const MACROS = [
@@ -52,6 +54,11 @@ function formatDateLabel(dateKey) {
     month: 'long',
     year: 'numeric'
   });
+}
+
+function formatPdfDateLabel(dateKey) {
+  const [year, month, day] = dateKey.split('-');
+  return `${Number(day)}-${Number(month)}-${year}`;
 }
 
 function formatAmount(value) {
@@ -139,6 +146,7 @@ function Dashboard({
   consumptions,
   setConsumptions,
   goals,
+  goalHistory = [],
   dailyRecords,
   setDailyRecords,
   navigateToTab
@@ -181,6 +189,7 @@ function Dashboard({
   }, [consumptions]);
 
   const selectedTotals = totalsByDate[selectedDate] || EMPTY_TOTALS;
+  const selectedGoals = getGoalsForDate(goalHistory, selectedDate, goals);
   const selectedMeals = consumptions.filter(consumption => consumption.date === selectedDate);
   const extraConsumptions = selectedMeals.filter(isExtra);
   const mealTotals = selectedMeals.filter(consumption => !isExtra(consumption)).reduce((totals, consumption) => {
@@ -200,6 +209,7 @@ function Dashboard({
     ...Object.entries(mealTotals).map(([mealKey, { mealName, ...totals }]) => ({
       id: `meal-${mealKey}`,
       mealName,
+      mealType: mealKey.startsWith('dish:') ? 'Plato libre' : mealKey.slice('type:'.length),
       totals,
       isExtra: false
     })),
@@ -210,7 +220,16 @@ function Dashboard({
       extraId: extra.id,
       isExtra: true
     }))
-  ];
+  ].sort((a, b) => {
+    if (a.isExtra) return b.isExtra ? 0 : 1;
+    if (b.isExtra) return -1;
+
+    const aOrder = MEAL_TYPES.indexOf(a.mealType);
+    const bOrder = MEAL_TYPES.indexOf(b.mealType);
+    const normalizedAOrder = aOrder === -1 ? MEAL_TYPES.length : aOrder;
+    const normalizedBOrder = bOrder === -1 ? MEAL_TYPES.length : bOrder;
+    return normalizedAOrder - normalizedBOrder;
+  });
   const mealTypeCount = Object.keys(mealTotals).length + (extraConsumptions.length ? 1 : 0);
   const selectedDay = parseDateKey(selectedDate);
   const selectedMonthKey = selectedDate.slice(0, 7);
@@ -352,7 +371,7 @@ function Dashboard({
         const monthKey = date.slice(0, 7);
         const monthRows = dailyRowsByMonth.get(monthKey) || [];
         monthRows.push([
-          formatDateLabel(date),
+          formatPdfDateLabel(date),
           String(Math.round(totals.kcal)),
           formatAmount(totals.protein),
           formatAmount(totals.fats),
@@ -369,13 +388,13 @@ function Dashboard({
 
       const tableHeaders = [
           'Fecha',
-          'Kcal ing.',
-          'Prot. (g)',
+          'Kcal Ingeridas',
+          'Proteínas (g)',
           'Grasas (g)',
-          'Hidr. (g)',
+          'Hidratos (g)',
           'Fibra (g)',
           'Creatina',
-          'Kcal quem.'
+          'Kcal Quemadas'
       ];
       const columnWidths = [36, 34, 32, 32, 32, 26, 34, 39];
       const tableX = 16;
@@ -417,14 +436,13 @@ function Dashboard({
       [...dailyRowsByMonth.entries()].forEach(([monthKey, dailyRows], monthIndex) => {
         if (monthIndex > 0) pdf.addPage('a4', 'landscape');
 
-        const monthLabel = formatMonthYear(parseDateKey(`${monthKey}-01`));
         if (monthIndex === 0) {
           pdf.setFontSize(15);
           pdf.setFont('helvetica', 'bold');
           pdf.text('Resumen nutricional', tableX, 10);
           pdf.setFontSize(9);
           pdf.setFont('helvetica', 'normal');
-          pdf.text(`Intervalo: ${formatDateLabel(averageStartDate)} - ${formatDateLabel(averageEndDate)}`, tableX, 16);
+          pdf.text(`Intervalo: ${formatPdfDateLabel(averageStartDate)} - ${formatPdfDateLabel(averageEndDate)}`, tableX, 16);
           pdf.setFontSize(9);
           pdf.setFont('helvetica', 'bold');
           pdf.text('Resumen del intervalo', tableX, 24);
@@ -437,8 +455,9 @@ function Dashboard({
             pdf.setFontSize(7);
             pdf.setFont('helvetica', 'normal');
             pdf.text(label, x, y);
+            const valueX = x + pdf.getTextWidth(label) + 2;
             pdf.setFont('helvetica', 'bold');
-            pdf.text(value, x + 62, y, { align: 'right' });
+            pdf.text(value, valueX, y);
           });
         }
 
@@ -446,7 +465,7 @@ function Dashboard({
         const tableStartY = monthIndex === 0 ? 47 : 19;
         pdf.setFontSize(10);
         pdf.setFont('helvetica', 'bold');
-        pdf.text(`Detalle diario — ${monthLabel}`, tableX, monthTitleY);
+        pdf.text('Detalle diario', tableX, monthTitleY);
         drawTable(dailyRows, tableStartY);
       });
 
@@ -533,8 +552,8 @@ function Dashboard({
     setCalendarOpen(true);
   };
 
-  const caloriesPercentage = goals.calories > 0
-    ? (selectedTotals.kcal / goals.calories) * 100
+  const caloriesPercentage = selectedGoals.calories > 0
+    ? (selectedTotals.kcal / selectedGoals.calories) * 100
     : 0;
   const caloriesProgress = Math.max(0, Math.min(caloriesPercentage, 100));
 
@@ -584,6 +603,7 @@ function Dashboard({
           {weekDays.map(date => {
             const dateKey = toDateKey(date);
             const dayTotals = totalsByDate[dateKey] || EMPTY_TOTALS;
+            const dayGoals = getGoalsForDate(goalHistory, dateKey, goals);
             return (
               <button
                 type="button"
@@ -595,7 +615,7 @@ function Dashboard({
               >
                 <span className="week-day-name">{WEEKDAY_LABELS[date.getDay()]}</span>
                 <span className="week-day-ring">
-                  <MacroRings totals={dayTotals} goals={goals} />
+                  <MacroRings totals={dayTotals} goals={dayGoals} />
                 </span>
               </button>
             );
@@ -607,9 +627,9 @@ function Dashboard({
         <div className="calories-heading">
           <div>
             <span>Calorías consumidas</span>
-            <strong>{Math.round(selectedTotals.kcal)} <small>/ {goals.calories} kcal</small></strong>
+            <strong>{Math.round(selectedTotals.kcal)} <small>/ {selectedGoals.calories} kcal</small></strong>
             <span className="calories-remaining">
-              {remainingText(selectedTotals.kcal, Number(goals.calories) || 0, 'kcal')}
+              {remainingText(selectedTotals.kcal, Number(selectedGoals.calories) || 0, 'kcal')}
             </span>
           </div>
         </div>
@@ -624,7 +644,7 @@ function Dashboard({
       <section className="daily-macros-section">
         <div className="macro-grid">
           {MACROS.map(macro => {
-            const target = Number(goals[macro.key]) || 0;
+            const target = Number(selectedGoals[macro.key]) || 0;
             const current = selectedTotals[macro.key];
             const progressPercentage = target > 0 ? (current / target) * 100 : 0;
             const progress = Math.max(0, Math.min(progressPercentage, 100));
@@ -890,6 +910,7 @@ function Dashboard({
                 const [year, month] = calendarMonth.split('-').map(Number);
                 const date = toDateKey(new Date(year, month - 1, day));
                 const dayTotals = totalsByDate[date] || EMPTY_TOTALS;
+                const dayGoals = getGoalsForDate(goalHistory, date, goals);
                 return (
                   <button
                     type="button"
@@ -903,7 +924,7 @@ function Dashboard({
                     aria-pressed={date === selectedDate}
                   >
                     <span className="calendar-day-number">{day}</span>
-                    <MacroRings className="calendar-day-rings" totals={dayTotals} goals={goals} />
+                    <MacroRings className="calendar-day-rings" totals={dayTotals} goals={dayGoals} />
                   </button>
                 );
               })}

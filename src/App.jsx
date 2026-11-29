@@ -3,6 +3,7 @@ import packageJson from '../package.json';
 import { Home, ClipboardList, Utensils, Target } from 'lucide-react';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import AccountButton from './components/AccountButton';
+import { getLocalDateKey, recordGoalChange } from './utils/goalHistory';
 import Dashboard from './pages/Dashboard';
 import Registro from './pages/Registro';
 import Alimentos from './pages/Alimentos';
@@ -18,8 +19,24 @@ function App() {
   const appRef = useRef(null);
   const [foods, setFoods] = useLocalStorage('foods', getDefaultFoods());
   const [consumptions, setConsumptions] = useLocalStorage('consumptions', []);
-  const [goals, setGoals] = useLocalStorage('goals', getDefaultGoals());
+  const [goals, setGoals, goalsReady] = useLocalStorage('goals', getDefaultGoals());
+  const [goalHistory, setGoalHistory, goalHistoryReady] = useLocalStorage('goalHistory', []);
   const [dailyRecords, setDailyRecords] = useLocalStorage('dailyRecords', {});
+
+  const saveGoals = async (nextGoals) => {
+    if (!goalsReady || !goalHistoryReady) {
+      console.error('No se pueden guardar objetivos antes de cargar los datos actuales.')
+      return false
+    }
+
+    const effectiveDate = getLocalDateKey(new Date());
+    const updatedHistory = recordGoalChange(goalHistory, goals, nextGoals, effectiveDate);
+    const [historySaved, goalsSaved] = await Promise.all([
+      setGoalHistory(updatedHistory),
+      setGoals(nextGoals)
+    ])
+    return historySaved && goalsSaved
+  };
 
   useEffect(() => {
     const normalizedGoals = {
@@ -70,7 +87,9 @@ function App() {
             dailyRecords={dailyRecords}
             setDailyRecords={setDailyRecords}
             goals={goals}
-            setGoals={setGoals}
+            goalHistory={goalHistory}
+            setGoals={activeTab === 'objetivos' ? saveGoals : setGoals}
+            goalsReady={goalsReady && goalHistoryReady}
             navigateToTab={setActiveTab}
           />
         )}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import Select from 'react-select'
 import { Trash2 } from 'lucide-react'
+import { MEAL_TYPES } from '../constants/mealTypes'
 import '../styles/Registro.css'
 
 export default function Registro({ foods, consumptions, setConsumptions }) {
@@ -29,7 +30,7 @@ export default function Registro({ foods, consumptions, setConsumptions }) {
   const [message, setMessage] = useState('')
   const [validationErrors, setValidationErrors] = useState([])
 
-  const mealTypes = ['Desayuno', 'Media mañana', 'Comida', 'Merienda', 'Cena', 'Snack', 'Plato libre']
+  const mealTypes = MEAL_TYPES
   const isCustomMeal = selectedMeal === 'Plato libre'
   const customMacroFields = [
     { key: 'kcal', label: 'Kcal', step: '1' },

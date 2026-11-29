@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import '../styles/Objetivos.css';
 
@@ -9,13 +9,30 @@ const MACRO_GOALS = [
   { key: 'fiber', label: 'Fibra', color: '#30d158' }
 ];
 
-function Objetivos({ goals, setGoals }) {
+function Objetivos({ goals, setGoals, goalsReady = true }) {
   const [formGoals, setFormGoals] = useState(goals);
   const [alert, setAlert] = useState(null);
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
-    setGoals(formGoals);
-    showAlert('Objetivos guardados correctamente', 'success');
+  useEffect(() => {
+    setFormGoals(goals);
+  }, [goals]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const saved = await setGoals(formGoals);
+      if (saved === false) {
+        showAlert('No se pudieron guardar los objetivos. Comprueba la conexión e inténtalo de nuevo.', 'error');
+        return;
+      }
+      showAlert('Objetivos guardados correctamente', 'success');
+    } catch (error) {
+      console.error('Error guardando objetivos', error);
+      showAlert('No se pudieron guardar los objetivos. Inténtalo de nuevo.', 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const showAlert = (message, type) => {
@@ -26,7 +43,7 @@ function Objetivos({ goals, setGoals }) {
   return (
     <div className="objetivos">
       {alert && (
-        <div className={`alert alert-${alert.type}`}>
+        <div className={`alert alert-${alert.type} show`} role={alert.type === 'error' ? 'alert' : 'status'}>
           {alert.message}
         </div>
       )}
@@ -76,8 +93,12 @@ function Objetivos({ goals, setGoals }) {
           ))}
         </div>
 
-        <button className="btn btn-primary goals-save-button" onClick={handleSave}>
-          Guardar objetivos
+        <button
+          className="btn btn-primary goals-save-button"
+          onClick={handleSave}
+          disabled={!goalsReady || saving}
+        >
+          {saving ? 'Guardando…' : 'Guardar objetivos'}
         </button>
       </section>
 
