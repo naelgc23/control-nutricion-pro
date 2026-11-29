@@ -497,6 +497,10 @@ function Dashboard({
         pdf.save(fileName);
       }
     } catch (error) {
+      if (error?.message === 'Share canceled' || error?.errorMessage === 'Share canceled') {
+        setPdfError('');
+        return;
+      }
       console.error('No se pudo generar el PDF del resumen nutricional.', error);
       setPdfError('No se pudo generar el PDF. Inténtalo de nuevo.');
     }
@@ -626,7 +630,7 @@ function Dashboard({
       <section className={`calories-card ${caloriesPercentage > 100 ? 'is-over-target' : ''}`}>
         <div className="calories-heading">
           <div>
-            <span>Calorías consumidas</span>
+            <span>Calorías ingeridas</span>
             <strong>{Math.round(selectedTotals.kcal)} <small>/ {selectedGoals.calories} kcal</small></strong>
             <span className="calories-remaining">
               {remainingText(selectedTotals.kcal, Number(selectedGoals.calories) || 0, 'kcal')}

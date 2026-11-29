@@ -415,6 +415,18 @@
   }
 }
 
+@media (min-width: 481px) and (max-width: 900px) {
+  .foods-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .foods-header .btn-primary {
+    width: 100%;
+  }
+}
+
 @media (max-width: 480px) {
   .foods-header {
     align-items: stretch;
