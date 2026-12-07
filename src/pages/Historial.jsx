@@ -1,4 +1,11 @@
 import React, { useState, useMemo } from 'react';
+import { NUTRITION_INPUT_FIELDS } from '../constants/nutritionFields';
+import { getLocalDateKey } from '../utils/date';
+import {
+  groupRecordsByDate,
+  isManualConsumption,
+  sumNutrition
+} from '../utils/nutrition';
 import '../styles/Historial.css';
 
 const MANUAL_ENTRY_LABEL = 'Extra';
@@ -9,7 +16,7 @@ const MONTH_OPTIONS = [
 
 function Historial({ consumptions, setConsumptions, dailyRecords, setDailyRecords }) {
   const [selectedMonth, setSelectedMonth] = useState(
-    new Date().toISOString().split('T')[0].slice(0, 7)
+    getLocalDateKey(new Date()).slice(0, 7)
   );
   const [manualEntryDate, setManualEntryDate] = useState(null);
   const [manualMacros, setManualMacros] = useState({
@@ -19,42 +26,12 @@ function Historial({ consumptions, setConsumptions, dailyRecords, setDailyRecord
     carbs: '',
     fiber: ''
   });
-  const manualMacroFields = [
-    { key: 'kcal', label: 'Kcal', step: '1' },
-    { key: 'protein', label: 'Proteína (g)', step: '0.1' },
-    { key: 'fats', label: 'Grasas (g)', step: '0.1' },
-    { key: 'carbs', label: 'Hidratos (g)', step: '0.1' },
-    { key: 'fiber', label: 'Fibra (g)', step: '0.1' }
-  ];
-  const isManualConsumption = consumption => (
-    consumption.isManual === true ||
-    (consumption.meal === 'Añadido manualmente' && consumption.grams == null)
-  );
-
   const groupedByDate = useMemo(() => {
     const filtered = consumptions.filter(c => c.date.startsWith(selectedMonth));
-    const grouped = {};
-
-    filtered.forEach(c => {
-      if (!grouped[c.date]) {
-        grouped[c.date] = {
-          kcal: 0,
-          protein: 0,
-          fats: 0,
-          carbs: 0,
-          fiber: 0,
-          meals: []
-        };
-      }
-      grouped[c.date].kcal += c.kcal;
-      grouped[c.date].protein += c.protein;
-      grouped[c.date].fats += c.fats;
-      grouped[c.date].carbs += c.carbs;
-      grouped[c.date].fiber += c.fiber || 0;
-      grouped[c.date].meals.push(c);
-    });
-
-    return grouped;
+    return Object.fromEntries(
+      Object.entries(groupRecordsByDate(filtered))
+        .map(([date, meals]) => [date, { ...sumNutrition(meals), meals }])
+    );
   }, [consumptions, selectedMonth]);
 
   const stats = useMemo(() => {
@@ -71,21 +48,9 @@ function Historial({ consumptions, setConsumptions, dailyRecords, setDailyRecord
       .map(Number);
 
     const totals = {
-      kcal: 0,
-      protein: 0,
-      fats: 0,
-      carbs: 0,
-      fiber: 0,
+      ...sumNutrition(dates.flatMap(date => groupedByDate[date].meals)),
       days: dates.length
     };
-
-    dates.forEach(date => {
-      totals.kcal += groupedByDate[date].kcal;
-      totals.protein += groupedByDate[date].protein;
-      totals.fats += groupedByDate[date].fats;
-      totals.carbs += groupedByDate[date].carbs;
-      totals.fiber += groupedByDate[date].fiber;
-    });
 
     return {
       ...totals,
@@ -121,7 +86,7 @@ function Historial({ consumptions, setConsumptions, dailyRecords, setDailyRecord
   };
 
   const handleAddManualConsumption = (date) => {
-    const hasInvalidValues = manualMacroFields.some(({ key }) => {
+    const hasInvalidValues = NUTRITION_INPUT_FIELDS.some(({ key }) => {
       const value = manualMacros[key];
       return value === '' || !Number.isFinite(Number(value)) || Number(value) < 0;
     });
@@ -135,7 +100,7 @@ function Historial({ consumptions, setConsumptions, dailyRecords, setDailyRecord
       foodName: MANUAL_ENTRY_LABEL,
       isManual: true,
       grams: null,
-      ...Object.fromEntries(manualMacroFields.map(({ key }) => [key, Number(manualMacros[key])]))
+      ...Object.fromEntries(NUTRITION_INPUT_FIELDS.map(({ key }) => [key, Number(manualMacros[key])]))
     };
 
     setConsumptions(previous => [...previous, newConsumption]);
@@ -390,7 +355,7 @@ function Historial({ consumptions, setConsumptions, dailyRecords, setDailyRecord
                         }}
                       >
                         <div className="manual-entry-grid">
-                          {manualMacroFields.map(({ key, label, step }) => (
+                          {NUTRITION_INPUT_FIELDS.map(({ key, label, step }) => (
                             <label className="manual-entry-field" key={key}>
                               <span>{label}</span>
                               <input

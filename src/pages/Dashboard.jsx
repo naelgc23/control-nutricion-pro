@@ -1,5 +1,4 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
 import {
   Calendar,
   ChevronLeft,
@@ -9,7 +8,18 @@ import {
   X
 } from 'lucide-react';
 import { MEAL_TYPES } from '../constants/mealTypes';
+import { NUTRITION_INPUT_FIELDS } from '../constants/nutritionFields';
 import { getGoalsForDate } from '../utils/goalHistory';
+import { getLocalDateKey } from '../utils/date';
+import { getCalendarDays, getWeekDays, shiftCalendarMonth } from '../utils/calendar';
+import {
+  EMPTY_NUTRITION,
+  groupRecordsByDate,
+  isManualConsumption,
+  sumNutrition
+} from '../utils/nutrition';
+import { calculateNutritionStats } from '../utils/nutritionStats';
+import { createAndShareNutritionPdf } from '../utils/nutritionPdf';
 import '../styles/Dashboard.css';
 
 const MACROS = [
@@ -19,24 +29,7 @@ const MACROS = [
   { key: 'fiber', label: 'Fibra', color: '#30d158', rgb: '48, 209, 88', progressColor: '#00E65B' }
 ];
 
-const EXTRA_FIELDS = [
-  { key: 'kcal', label: 'Kcal', step: '1' },
-  { key: 'protein', label: 'Proteína (g)', step: '0.1' },
-  { key: 'fats', label: 'Grasas (g)', step: '0.1' },
-  { key: 'carbs', label: 'Hidratos (g)', step: '0.1' },
-  { key: 'fiber', label: 'Fibra (g)', step: '0.1' }
-];
-
-const EMPTY_TOTALS = { kcal: 0, protein: 0, fats: 0, carbs: 0, fiber: 0 };
 const WEEKDAY_LABELS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
-
-function toDateKey(date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0')
-  ].join('-');
-}
 
 function parseDateKey(dateKey) {
   const [year, month, day] = dateKey.split('-').map(Number);
@@ -56,11 +49,6 @@ function formatDateLabel(dateKey) {
   });
 }
 
-function formatPdfDateLabel(dateKey) {
-  const [year, month, day] = dateKey.split('-');
-  return `${Number(day)}-${Number(month)}-${year}`;
-}
-
 function formatAmount(value) {
   return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(value);
 }
@@ -70,12 +58,6 @@ function remainingText(current, target, unit) {
   if (difference > 0) return `-${formatAmount(difference)} ${unit} restantes`;
   if (difference < 0) return `+${formatAmount(Math.abs(difference))} ${unit} sobre el objetivo`;
   return 'Objetivo alcanzado';
-}
-
-function isExtra(consumption) {
-  return consumption.isManual === true || (
-    consumption.meal === 'Añadido manualmente' && consumption.grams == null
-  );
 }
 
 function MacroRings({ totals, goals, className = '' }) {
@@ -151,10 +133,10 @@ function Dashboard({
   setDailyRecords,
   navigateToTab
 }) {
-  const today = toDateKey(new Date());
+  const today = getLocalDateKey(new Date());
   const yesterdayDate = new Date();
   yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-  const yesterday = toDateKey(yesterdayDate);
+  const yesterday = getLocalDateKey(yesterdayDate);
   const [selectedDate, setSelectedDate] = useState(today);
   const [averageStartDate, setAverageStartDate] = useState('');
   const [averageEndDate, setAverageEndDate] = useState('');
@@ -176,30 +158,24 @@ function Dashboard({
   });
 
   const totalsByDate = useMemo(() => {
-    return consumptions.reduce((totals, consumption) => {
-      const dateTotals = totals[consumption.date] || { ...EMPTY_TOTALS };
-      dateTotals.kcal += Number(consumption.kcal) || 0;
-      dateTotals.protein += Number(consumption.protein) || 0;
-      dateTotals.fats += Number(consumption.fats) || 0;
-      dateTotals.carbs += Number(consumption.carbs) || 0;
-      dateTotals.fiber += Number(consumption.fiber) || 0;
-      totals[consumption.date] = dateTotals;
-      return totals;
-    }, {});
+    return Object.fromEntries(
+      Object.entries(groupRecordsByDate(consumptions))
+        .map(([date, records]) => [date, sumNutrition(records)])
+    );
   }, [consumptions]);
 
-  const selectedTotals = totalsByDate[selectedDate] || EMPTY_TOTALS;
+  const selectedTotals = totalsByDate[selectedDate] || EMPTY_NUTRITION;
   const selectedGoals = getGoalsForDate(goalHistory, selectedDate, goals);
   const selectedMeals = consumptions.filter(consumption => consumption.date === selectedDate);
-  const extraConsumptions = selectedMeals.filter(isExtra);
-  const mealTotals = selectedMeals.filter(consumption => !isExtra(consumption)).reduce((totals, consumption) => {
+  const extraConsumptions = selectedMeals.filter(isManualConsumption);
+  const mealTotals = selectedMeals.filter(consumption => !isManualConsumption(consumption)).reduce((totals, consumption) => {
     const customDishName = consumption.meal === 'Plato libre'
       ? consumption.foodName?.trim()
       : '';
     const mealName = customDishName || consumption.meal;
     const mealKey = customDishName ? `dish:${customDishName}` : `type:${consumption.meal}`;
-    const mealTotalsForType = totals[mealKey] || { mealName, ...EMPTY_TOTALS };
-    Object.keys(EMPTY_TOTALS).forEach(key => {
+    const mealTotalsForType = totals[mealKey] || { mealName, ...EMPTY_NUTRITION };
+    Object.keys(EMPTY_NUTRITION).forEach(key => {
       mealTotalsForType[key] += Number(consumption[key]) || 0;
     });
     totals[mealKey] = mealTotalsForType;
@@ -242,94 +218,29 @@ function Dashboard({
   });
 
   const weekDays = useMemo(() => {
-    const firstDay = parseDateKey(selectedDate);
-    firstDay.setDate(firstDay.getDate() - ((firstDay.getDay() + 6) % 7));
-    return Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(firstDay);
-      date.setDate(firstDay.getDate() + index);
-      return date;
-    });
+    return getWeekDays(selectedDate);
   }, [selectedDate]);
 
   const calendarDays = useMemo(() => {
-    const [year, month] = calendarMonth.split('-').map(Number);
-    const firstDay = new Date(year, month - 1, 1);
-    const firstWeekday = (firstDay.getDay() + 6) % 7;
-    const daysInMonth = new Date(year, month, 0).getDate();
-    return [
-      ...Array(firstWeekday).fill(null),
-      ...Array.from({ length: daysInMonth }, (_, index) => index + 1)
-    ];
+    return getCalendarDays(calendarMonth);
   }, [calendarMonth]);
 
   const monthlyStats = useMemo(() => {
-    const monthDates = Object.keys(totalsByDate).filter(date => (
-      date.startsWith(selectedMonthKey) && date < today
-    ));
-    const monthRecords = Object.entries(dailyRecords || {}).filter(([date]) => (
-      date.startsWith(selectedMonthKey) && date < today
-    ));
-    const burnedCalories = monthRecords
-      .map(([, record]) => record?.burnedCalories)
-      .filter(value => (
-        value !== '' && value !== null && value !== undefined && Number.isFinite(Number(value))
-      ))
-      .map(Number);
-    const totals = monthDates.reduce((sum, date) => {
-      Object.keys(EMPTY_TOTALS).forEach(key => {
-        sum[key] += totalsByDate[date][key];
-      });
-      return sum;
-    }, { ...EMPTY_TOTALS });
-    const days = monthDates.length || 1;
-
-    return {
-      loggedDays: monthDates.length,
-      averageKcal: Math.round(totals.kcal / days),
-      averageProtein: Math.round(totals.protein / days),
-      averageFats: Math.round(totals.fats / days),
-      averageCarbs: Math.round(totals.carbs / days),
-      averageFiber: Math.round(totals.fiber / days),
-      creatineDays: monthRecords.filter(([, record]) => record?.creatineTaken).length,
-      averageBurned: burnedCalories.length
-        ? Math.round(burnedCalories.reduce((sum, value) => sum + value, 0) / burnedCalories.length)
-        : null
-    };
+    return calculateNutritionStats({
+      totalsByDate,
+      dailyRecords,
+      monthKey: selectedMonthKey,
+      today
+    });
   }, [dailyRecords, selectedMonthKey, totalsByDate]);
 
   const intervalStats = useMemo(() => {
-    const intervalDates = Object.keys(totalsByDate).filter(date => (
-      date >= averageStartDate && date <= averageEndDate
-    ));
-    const intervalRecords = Object.entries(dailyRecords || {}).filter(([date]) => (
-      date >= averageStartDate && date <= averageEndDate
-    ));
-    const burnedCalories = intervalRecords
-      .map(([, record]) => record?.burnedCalories)
-      .filter(value => (
-        value !== '' && value !== null && value !== undefined && Number.isFinite(Number(value))
-      ))
-      .map(Number);
-    const totals = intervalDates.reduce((sum, date) => {
-      Object.keys(EMPTY_TOTALS).forEach(key => {
-        sum[key] += totalsByDate[date][key];
-      });
-      return sum;
-    }, { ...EMPTY_TOTALS });
-    const days = intervalDates.length || 1;
-
-    return {
-      loggedDays: intervalDates.length,
-      averageKcal: Math.round(totals.kcal / days),
-      averageProtein: Math.round(totals.protein / days),
-      averageFats: Math.round(totals.fats / days),
-      averageCarbs: Math.round(totals.carbs / days),
-      averageFiber: Math.round(totals.fiber / days),
-      creatineDays: intervalRecords.filter(([, record]) => record?.creatineTaken).length,
-      averageBurned: burnedCalories.length
-        ? Math.round(burnedCalories.reduce((sum, value) => sum + value, 0) / burnedCalories.length)
-        : null
-    };
+    return calculateNutritionStats({
+      totalsByDate,
+      dailyRecords,
+      startDate: averageStartDate,
+      endDate: averageEndDate
+    });
   }, [averageEndDate, averageStartDate, dailyRecords, totalsByDate]);
   const invalidAverageRange = (
     !averageStartDate ||
@@ -346,156 +257,13 @@ function Dashboard({
     setCustomAverageRange(true);
     setPdfError('');
     try {
-      const { jsPDF } = await import('jspdf');
-      const pdf = new jsPDF({ orientation: 'landscape' });
-      const rows = [
-        ['Días registrados', String(intervalStats.loggedDays)],
-        ['Promedio kcal consumidas', `${intervalStats.averageKcal} kcal`],
-        ['Promedio proteína', `${intervalStats.averageProtein} g`],
-        ['Promedio grasas', `${intervalStats.averageFats} g`],
-        ['Promedio hidratos', `${intervalStats.averageCarbs} g`],
-        ['Promedio fibra', `${intervalStats.averageFiber} g`],
-        ['Días con creatina', String(intervalStats.creatineDays)],
-        ['Promedio kcal quemadas', intervalStats.averageBurned === null
-          ? 'Sin datos'
-          : `${intervalStats.averageBurned} kcal`]
-      ];
-      const dailyRowsByMonth = new Map();
-      const intervalDate = parseDateKey(averageStartDate);
-      const intervalLastDate = parseDateKey(averageEndDate);
-      while (intervalDate <= intervalLastDate) {
-        const date = toDateKey(intervalDate);
-        const totals = totalsByDate[date] || EMPTY_TOTALS;
-        const record = dailyRecords?.[date];
-        const burnedCalories = record?.burnedCalories;
-        const monthKey = date.slice(0, 7);
-        const monthRows = dailyRowsByMonth.get(monthKey) || [];
-        monthRows.push([
-          formatPdfDateLabel(date),
-          String(Math.round(totals.kcal)),
-          formatAmount(totals.protein),
-          formatAmount(totals.fats),
-          formatAmount(totals.carbs),
-          formatAmount(totals.fiber),
-          record?.creatineTaken ? 'Sí' : 'No',
-          burnedCalories === '' || burnedCalories == null || !Number.isFinite(Number(burnedCalories))
-            ? '—'
-            : String(Math.round(Number(burnedCalories)))
-        ]);
-        dailyRowsByMonth.set(monthKey, monthRows);
-        intervalDate.setDate(intervalDate.getDate() + 1);
-      }
-
-      const tableHeaders = [
-          'Fecha',
-          'Kcal Ingeridas',
-          'Proteínas (g)',
-          'Grasas (g)',
-          'Hidratos (g)',
-          'Fibra (g)',
-          'Creatina',
-          'Kcal Quemadas'
-      ];
-      const columnWidths = [36, 34, 32, 32, 32, 26, 34, 39];
-      const tableX = 16;
-      const headerHeight = 5;
-      const rowHeight = 4.5;
-      const drawTable = (dailyRows, tableStartY) => {
-        let tableY = tableStartY;
-        const tableWidth = columnWidths.reduce((sum, width) => sum + width, 0);
-        pdf.setFillColor(38, 41, 48);
-        pdf.rect(tableX, tableY, tableWidth, headerHeight, 'F');
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(7);
-        pdf.setTextColor(255, 255, 255);
-        let x = tableX;
-        tableHeaders.forEach((header, index) => {
-          pdf.text(header, x + columnWidths[index] / 2, tableY + 3.5, { align: 'center' });
-          x += columnWidths[index];
-        });
-        pdf.setTextColor(0, 0, 0);
-        tableY += headerHeight;
-
-        dailyRows.forEach((dailyRow, rowIndex) => {
-          if (rowIndex % 2 === 1) {
-            pdf.setFillColor(243, 244, 246);
-            pdf.rect(tableX, tableY, tableWidth, rowHeight, 'F');
-          }
-          pdf.setFont('helvetica', 'normal');
-          pdf.setFontSize(7);
-          let cellX = tableX;
-          dailyRow.forEach((value, columnIndex) => {
-            pdf.text(value, cellX + columnWidths[columnIndex] / 2, tableY + 3.1, { align: 'center' });
-            cellX += columnWidths[columnIndex];
-          });
-          tableY += rowHeight;
-        });
-
-      };
-
-      [...dailyRowsByMonth.entries()].forEach(([monthKey, dailyRows], monthIndex) => {
-        if (monthIndex > 0) pdf.addPage('a4', 'landscape');
-
-        if (monthIndex === 0) {
-          pdf.setFontSize(15);
-          pdf.setFont('helvetica', 'bold');
-          pdf.text('Resumen nutricional', tableX, 10);
-          pdf.setFontSize(9);
-          pdf.setFont('helvetica', 'normal');
-          pdf.text(`Intervalo: ${formatPdfDateLabel(averageStartDate)} - ${formatPdfDateLabel(averageEndDate)}`, tableX, 16);
-          pdf.setFontSize(9);
-          pdf.setFont('helvetica', 'bold');
-          pdf.text('Resumen del intervalo', tableX, 24);
-
-          rows.forEach(([label, value], index) => {
-            const column = index % 4;
-            const row = Math.floor(index / 4);
-            const x = tableX + column * 66;
-            const y = 31 + row * 5;
-            pdf.setFontSize(7);
-            pdf.setFont('helvetica', 'normal');
-            pdf.text(label, x, y);
-            const valueX = x + pdf.getTextWidth(label) + 2;
-            pdf.setFont('helvetica', 'bold');
-            pdf.text(value, valueX, y);
-          });
-        }
-
-        const monthTitleY = monthIndex === 0 ? 43 : 14;
-        const tableStartY = monthIndex === 0 ? 47 : 19;
-        pdf.setFontSize(10);
-        pdf.setFont('helvetica', 'bold');
-        pdf.text('Detalle diario', tableX, monthTitleY);
-        drawTable(dailyRows, tableStartY);
+      await createAndShareNutritionPdf({
+        startDate: averageStartDate,
+        endDate: averageEndDate,
+        stats: intervalStats,
+        totalsByDate,
+        dailyRecords
       });
-
-      const fileName = `resumen-nutricional-${averageStartDate}-${averageEndDate}-${Date.now()}.pdf`;
-      if (Capacitor.isNativePlatform()) {
-        const [{ Directory, Filesystem }, { Share }] = await Promise.all([
-          import('@capacitor/filesystem'),
-          import('@capacitor/share')
-        ]);
-        const base64Pdf = pdf.output('datauristring').split(',')[1];
-        const { uri } = await Filesystem.writeFile({
-          path: fileName,
-          data: base64Pdf,
-          directory: Directory.Cache
-        });
-        const fileInfo = await Filesystem.stat({
-          path: fileName,
-          directory: Directory.Cache
-        });
-        if (fileInfo.size === 0) {
-          throw new Error('El archivo PDF generado está vacío.');
-        }
-        await Share.share({
-          title: 'Resumen nutricional',
-          files: [uri],
-          dialogTitle: 'Guardar o compartir resumen'
-        });
-      } else {
-        pdf.save(fileName);
-      }
     } catch (error) {
       if (error?.message === 'Share canceled' || error?.errorMessage === 'Share canceled') {
         setPdfError('');
@@ -509,9 +277,7 @@ function Dashboard({
   const monthGridLabel = formatMonthYear(parseDateKey(`${calendarMonth}-01`));
 
   const changeCalendarMonth = (offset) => {
-    const [year, month] = calendarMonth.split('-').map(Number);
-    const nextMonth = new Date(year, month - 1 + offset, 1);
-    setCalendarMonth(toDateKey(nextMonth).slice(0, 7));
+    setCalendarMonth(shiftCalendarMonth(calendarMonth, offset));
   };
 
   const updateDailyRecord = (field, value) => {
@@ -526,7 +292,7 @@ function Dashboard({
 
   const addExtra = (event) => {
     event.preventDefault();
-    const invalid = EXTRA_FIELDS.some(({ key }) => (
+    const invalid = NUTRITION_INPUT_FIELDS.some(({ key }) => (
       extraMacros[key] === '' || !Number.isFinite(Number(extraMacros[key])) || Number(extraMacros[key]) < 0
     ));
     if (invalid) return;
@@ -538,7 +304,7 @@ function Dashboard({
       foodName: 'Extra',
       isManual: true,
       grams: null,
-      ...Object.fromEntries(EXTRA_FIELDS.map(({ key }) => [key, Number(extraMacros[key])]))
+      ...Object.fromEntries(NUTRITION_INPUT_FIELDS.map(({ key }) => [key, Number(extraMacros[key])]))
     }]);
     setExtraFormOpen(false);
     setExtraMacros({ kcal: '', protein: '', fats: '', carbs: '', fiber: '' });
@@ -547,7 +313,7 @@ function Dashboard({
   const deleteExtra = (id) => {
     if (!window.confirm('¿Eliminar este extra?')) return;
     setConsumptions(previous => previous.filter(consumption => (
-      consumption.id !== id || !isExtra(consumption)
+      consumption.id !== id || !isManualConsumption(consumption)
     )));
   };
 
@@ -577,7 +343,7 @@ function Dashboard({
     nextDate.setDate(nextDate.getDate() + (movingToNextWeek ? 7 : -7));
     setWeekSlide(movingToNextWeek ? 'is-sliding-next' : 'is-sliding-previous');
     setWeekSlideKey(previousKey => previousKey + 1);
-    setSelectedDate(toDateKey(nextDate));
+    setSelectedDate(getLocalDateKey(nextDate));
   };
 
   return (
@@ -605,8 +371,8 @@ function Dashboard({
           onAnimationEnd={() => setWeekSlide('')}
         >
           {weekDays.map(date => {
-            const dateKey = toDateKey(date);
-            const dayTotals = totalsByDate[dateKey] || EMPTY_TOTALS;
+            const dateKey = getLocalDateKey(date);
+            const dayTotals = totalsByDate[dateKey] || EMPTY_NUTRITION;
             const dayGoals = getGoalsForDate(goalHistory, dateKey, goals);
             return (
               <button
@@ -789,7 +555,7 @@ function Dashboard({
             {extraFormOpen && (
               <form className="extra-form" onSubmit={addExtra}>
                 <div className="extra-form-grid">
-                  {EXTRA_FIELDS.map(field => (
+                  {NUTRITION_INPUT_FIELDS.map(field => (
                     <label key={field.key}>
                       <span>{field.label}</span>
                       <input
@@ -912,8 +678,8 @@ function Dashboard({
               {calendarDays.map((day, index) => {
                 if (!day) return <span className="calendar-empty" key={`empty-${index}`} />;
                 const [year, month] = calendarMonth.split('-').map(Number);
-                const date = toDateKey(new Date(year, month - 1, day));
-                const dayTotals = totalsByDate[date] || EMPTY_TOTALS;
+                const date = getLocalDateKey(new Date(year, month - 1, day));
+                const dayTotals = totalsByDate[date] || EMPTY_NUTRITION;
                 const dayGoals = getGoalsForDate(goalHistory, date, goals);
                 return (
                   <button

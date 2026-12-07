@@ -1,35 +1,46 @@
 {
   "name": "control-nutricion-pro",
   "private": true,
-  "version": "1.7",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "node --test",
     "preview": "vite preview",
     "sync": "cap sync",
     "open:ios": "cap open ios",
     "open:android": "cap open android"
   },
   "dependencies": {
-    "@capacitor/filesystem": "^5.2.2",
-    "@capacitor/share": "^5.0.8",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.0",
     "firebase": "^13.4.0",
     "jspdf": "^4.2.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.14.2",
     "react-select": "^5.10.2"
   },
   "devDependencies": {
-    "@capacitor/android": "^5.4.0",
-    "@capacitor/cli": "^5.4.0",
-    "@capacitor/core": "^5.4.0",
-    "@capacitor/ios": "^5.4.0",
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
     "@vitejs/plugin-react": "^4.0.3",
     "lucide-react": "^0.263.1",
     "terser": "^5.51.2",
     "typescript": "^5.1.6",
-    "vite": "^4.4.5"
+    "vite": "^6.4.4"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "1.14.7",
+    "tar": "8.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "@firebase/util@1.15.3": true,
+    "core-js@3.51.0": true,
+    "fsevents@2.3.3": true,
+    "protobufjs@7.6.6": true
   }
 }

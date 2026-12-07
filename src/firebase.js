@@ -1,6 +1,5 @@
 import { initializeApp } from 'firebase/app'
 import { initializeAuth, getAuth, indexedDBLocalPersistence } from 'firebase/auth'
-import { initializeFirestore, getFirestore, persistentLocalCache } from 'firebase/firestore'
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDxqFMP_QS9M8R77FHqcnoln1YZcayLhD8',
@@ -22,16 +21,4 @@ try {
   auth = getAuth(app)
 }
 
-// Firestore: caché local para poder registrar comidas sin conexión;
-// se sincroniza solo al recuperar internet.
-let db
-try {
-  db = initializeFirestore(app, {
-    localCache: persistentLocalCache(),
-    experimentalAutoDetectLongPolling: true
-  })
-} catch {
-  db = getFirestore(app)
-}
-
-export { app, auth, db }
+export { app, auth }

@@ -10,8 +10,7 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential
 } from 'firebase/auth'
-import { collection, getDocs, deleteDoc } from 'firebase/firestore'
-import { auth, db } from '../firebase'
+import { auth } from '../firebase'
 
 const AuthContext = createContext(null)
 
@@ -113,6 +112,7 @@ export function AuthProvider({ children }) {
     await reauthenticateWithCredential(current, credential)
 
     // Primero los datos (después de borrar la cuenta ya no habría permiso)
+    const { collection, db, deleteDoc, getDocs } = await import('../firebaseFirestore.js')
     const snapshot = await getDocs(collection(db, 'users', current.uid, 'data'))
     await Promise.all(snapshot.docs.map((d) => deleteDoc(d.ref)))
 

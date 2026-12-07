@@ -1,12 +1,6 @@
 export const FIRST_GOAL_DATE = '0001-01-01'
 
-export function getLocalDateKey(date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0')
-  ].join('-')
-}
+export { getLocalDateKey } from './date.js'
 
 export function getGoalsForDate(history, date, currentGoals) {
   return (Array.isArray(history) ? history : [])

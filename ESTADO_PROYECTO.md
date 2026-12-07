@@ -1,248 +1,34 @@
-# 📊 ESTADO DEL PROYECTO - Control Nutrición Pro
+# Estado técnico del proyecto
 
-## ✅ COMPLETADO HASTA AHORA
+Última revisión: 7 de diciembre de 2026.
 
-### 1️⃣ **Estructura React**
-- ✅ App.jsx - Componente principal con 87 alimentos
-- ✅ Dashboard.jsx - Página de estadísticas
-- ✅ Registro.jsx - Registro de consumo diario
-- ✅ Alimentos.jsx - Gestión de base de datos
-- ✅ Objetivos.jsx - Personalización de metas
-- ✅ Historial.jsx - Análisis histórico
-- ✅ useLocalStorage.js - Hook para persistencia
+## Funcionalidad presente
 
-### 2️⃣ **Configuración Capacitor**
-- ✅ package.json - Todas las dependencias
-- ✅ capacitor.config.json - Configuración iOS/Android
-- ✅ App.css - Estilos globales responsive
+- Aplicación React/Vite para web y Capacitor para iOS y Android.
+- Versión candidata a la primera carga de iOS en App Store Connect: 1.0.0 (build 1); la subida y la validación final de App Store siguen pendientes.
+- Capacitor 9.1.0 en core, CLI y plataforma iOS; plugins oficiales Filesystem 9.0.0 y Share 9.0.2.
+- El proyecto nativo iOS está migrado al punto de entrada SwiftUI requerido por Capacitor 9. El paquete Android está instalado, pero no existe la carpeta nativa `android/` en el repositorio.
+- Autenticación Firebase por correo y contraseña, verificación de correo, restablecimiento de contraseña y eliminación de cuenta.
+- Datos de alimentos, consumos, objetivos, historial de objetivos y registros diarios sincronizados por cuenta en Firestore.
+- Caché local de Firestore para uso temporal sin conexión.
+- Pantallas de resumen diario, registro, alimentos y objetivos; existe además el componente de historial aunque no aparece en la navegación principal actual.
+- Exportación/compartición del resumen en PDF.
 
-### 3️⃣ **Documentación**
-- ✅ GUIA_PUBLICACION_APP_STORE.md - Guía completa 150+ líneas
-  - Setup de desarrollador
-  - Configuración de certificados
-  - Screenshots y metadata
-  - Estrategia de monetización
-  - Checklist de publicación
+## Calidad y verificación
 
-### 4️⃣ **Funcionalidades implementadas**
-- ✅ Agregar/eliminar consumos
-- ✅ Dashboard con progreso visual
-- ✅ Búsqueda de alimentos
-- ✅ Datos persistentes (localStorage)
-- ✅ Historial mensual
-- ✅ Cálculo automático de macros
-- ✅ Responsive design (mobile first)
-- ✅ Alerts y validaciones
+- `npm test`: pruebas unitarias de fechas locales, semanas y cuadrículas del calendario, cálculo nutricional, promedios mensuales y por intervalo del dashboard, historial de objetivos, orden de comidas y estructura del catálogo inicial mediante el runner integrado de Node.js.
+- `npm run build`: compilación de producción con Vite.
+- Compilación nativa de iOS verificada con Xcode 27.1; Android no se puede validar mientras no exista su proyecto nativo.
+- Aún no hay pruebas automatizadas de interfaz, integración con Firebase ni flujos completos en navegador/dispositivo.
+- Las secciones y Firestore usan carga diferida. El chunk de Firestore sigue superando 500 kB minificados (aprox. 162 kB gzip), pero se solicita después de autenticarse; el bundle inicial de la app es mucho menor.
+- La dependencia transitiva `tar` del Capacitor CLI se fija en la versión 8.0.2 para incluir la corrección de la alerta de seguridad; las auditorías completa y de producción deben permanecer sin vulnerabilidades conocidas.
 
----
+## Mantenimiento pendiente
 
-## 📝 TODAVÍA FALTA
-
-### 1️⃣ **Archivos base del proyecto**
-```
-src/
-├── main.jsx          ← FALTA
-├── index.html        ← FALTA
-├── App.jsx           ✅
-├── App.css           ✅
-├── pages/
-│   ├── Dashboard.jsx ✅
-│   ├── Registro.jsx  ✅
-│   ├── Alimentos.jsx ✅
-│   ├── Objetivos.jsx ✅
-│   └── Historial.jsx ✅
-├── hooks/
-│   └── useLocalStorage.js ✅
-└── styles/
-    ├── App.css       ✅
-    ├── Dashboard.css ← FALTA
-    ├── Registro.css  ← FALTA
-    ├── Alimentos.css ← FALTA
-    ├── Objetivos.css ← FALTA
-    └── Historial.css ← FALTA
-```
-
-### 2️⃣ **Configuración del proyecto**
-- ⚠️ .env - Variables de entorno
-- ⚠️ .gitignore - Ignorar carpetas
-- ⚠️ vite.config.js - Si usas Vite (alternativa a create-react-app)
-- ⚠️ iOS Info.plist - Configuración iOS
-
-### 3️⃣ **Activos (Assets)**
-- 🎨 Logo/Icono 1024x1024
-- 📱 Screenshots para App Store
-- 🌈 Favicon
-
-### 4️⃣ **Documentación adicional**
-- 📋 README.md - Instrucciones de setup
-- 💰 ESTRATEGIA_MONETIZACION.md
-- 🚀 MARKETING_Y_ASO.md
-- 🔒 PRIVACIDAD_Y_LEGAL.md
-
----
-
-## 🚀 PRÓXIMOS PASOS RECOMENDADOS
-
-### **FASE 1: Setup del proyecto (30 min)**
-
-```bash
-# 1. Crear proyecto React
-npx create-react-app control-nutricion-pro
-cd control-nutricion-pro
-
-# 2. Instalar Capacitor
-npm install @capacitor/core @capacitor/cli
-
-# 3. Copiar archivos que he creado
-# - Reemplaza src/App.jsx
-# - Reemplaza src/App.css
-# - Crea carpetas src/pages, src/hooks, src/styles
-# - Copia todos los archivos .jsx
-
-# 4. Instalar dependencias
-npm install
-
-# 5. Build
-npm run build
-```
-
-### **FASE 2: Configurar Capacitor (1 hora)**
-
-```bash
-# Inicializar Capacitor
-npx cap init
-
-# Agregar plataformas
-npx cap add ios
-npx cap add android
-
-# Sincronizar
-npm run build
-npx cap sync
-```
-
-### **FASE 3: Testing en simuladores (1-2 horas)**
-
-```bash
-# Abrir en Xcode (iOS)
-npx cap open ios
-
-# Abrir en Android Studio
-npx cap open android
-```
-
-### **FASE 4: Preparar para publicación (4-6 horas)**
-
-- [ ] Crear cuentas de desarrollador ($125)
-- [ ] Crear certificados iOS
-- [ ] Generar keystore Android
-- [ ] Preparar screenshots
-- [ ] Redactar descripción
-- [ ] Crear Privacy Policy
-
-### **FASE 5: Publicar (2-3 horas)**
-
-- [ ] Subir a App Store (1-3 días para review)
-- [ ] Subir a Google Play (2-4 horas para review)
-
----
-
-## 💰 PRESUPUESTO ESTIMADO
-
-```
-COSTOS:
-├─ Apple Developer:      $99/año
-├─ Google Play:          $25 (una vez)
-├─ Design/Screenshots:   $0-200 (DIY o pagar)
-└─ Hosting website:      $0 (GitHub Pages gratis)
-
-TOTAL: $125-325
-
-INGRESOS POTENCIALES:
-├─ 100 descargas @$2.99: ~$200/mes (después comisión)
-├─ 1,000 descargas @$2.99: ~$2,000/mes
-└─ 10,000 descargas @$2.99: ~$20,000/mes
-```
-
----
-
-## 🎯 TIMELINE REALISTA
-
-```
-Hoy:           ✅ Documentación y estructura
-Día 1-2:       Setup proyecto + testing local
-Día 3-4:       Crear certificados + screenshots
-Día 5:         Publicar en stores
-Día 6-10:      Esperar reviews
-Día 11+:       App en stores ¡PROFIT! 🎉
-```
-
----
-
-## 📱 FUNCIONALIDADES FUTURAS (v1.1+)
-
-```
-MVP (v1.0) - ACTUAL
-├─ Registro de consumo local
-├─ Dashboard
-├─ 87 alimentos
-└─ Historial
-
-v1.1 - Backend
-├─ Sincronización en nube
-├─ Multi-dispositivo
-├─ Backup automático
-└─ Compras in-app
-
-v1.2 - Análisis avanzado
-├─ Gráficas por semana/mes
-├─ Predicciones
-├─ Alertas
-└─ Recomendaciones
-
-v2.0 - Comunidad
-├─ Compartir logros
-├─ Competencias
-├─ Planes nutricionales
-└─ Integración Strava/Apple Health
-```
-
----
-
-## ❓ PREGUNTAS ANTES DE CONTINUAR
-
-**¿Necesitas que ahora crée:**
-
-1. ✅ **Los archivos CSS específicos** (Dashboard.css, Registro.css, etc.)
-2. ✅ **main.jsx e index.html** (entry points de React)
-3. ✅ **Estrategia de monetización detallada** (precios, modelos)
-4. ✅ **README con instrucciones** (paso a paso setup)
-5. ✅ **Documento legal/privacidad** (para App Store)
-6. ✅ **Todo lo anterior**
-
----
-
-## 🔥 VENTAJA COMPETITIVA
-
-Vs otras apps de nutrición:
-
-| Característica | Tu app | Competencia |
-|---|---|---|
-| Precio | $2.99 | $4.99-9.99 |
-| Sin subscripción | ✅ | ❌ |
-| Datos locales | ✅ | ❌ (nube) |
-| 87 alimentos | ✅ | 1000+ pero lentos |
-| Offline | ✅ | ❌ |
-| Privacidad | ✅ | ❌ |
-| Simplicidad | ✅ | ❌ (complicadas) |
-
----
-
-**¿Continuamos? 🚀**
-
-¿Quieres que ahora cree:
-- A) Los CSS específicos
-- B) Documentos legales/marketing
-- C) README e instrucciones
-- D) TODOS
-
+- Mantener esta descripción sincronizada con los flujos y comandos del proyecto.
+- Ampliar gradualmente las pruebas sobre cálculos nutricionales, persistencia y flujos de autenticación.
+- Revisar si se puede reducir el chunk de Firestore manteniendo su caché persistente y sus suscripciones en tiempo real.
+- Verificar que la fijación de `tar` se mantiene compatible cuando se actualice Capacitor CLI.
+- Crear o recuperar el proyecto nativo de Android antes de validar esa plataforma.
+- Definir el catálogo inicial de alimentos y verificar sus valores nutricionales con fuentes acordadas.
+- Completar y validar los datos reales del responsable y contacto en la política de privacidad antes de publicarla.

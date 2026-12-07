@@ -1,389 +1,69 @@
-# 🥗 Control Nutrición Pro
+# Nutrack
 
-Aplicación móvil para controlar macronutrientes de forma fácil y eficiente.
+Aplicación React para registrar alimentos, consumos, objetivos y progreso diario. Se ejecuta en web y puede integrarse en iOS y Android mediante Capacitor.
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-lightgrey)
+## Requisitos
 
-## 🌟 Características
+- Node.js 24 o superior y npm
+- Xcode 27 o superior para compilar iOS con Capacitor 9
+- Android Studio para compilar Android
 
-- ✅ **87 alimentos incluidos** - Base de datos completa de alimentos españoles
-- ✅ **Datos locales** - Todo guardado en tu dispositivo, sin conexión requerida
-- ✅ **Dashboard en tiempo real** - Visualiza tu progreso diario
-- ✅ **Historial detallado** - Analiza tus consumos por mes
-- ✅ **Objetivos personalizables** - Adapta la app a tus metas
-- ✅ **Responsive design** - Funciona perfecto en móvil y tablet
-- ✅ **Sin suscripción** - Compra de una sola vez, sin costos recurrentes
-- ✅ **Privacidad garantizada** - Tus datos son solo tuyos
-
-## 📱 Plataformas soportadas
-
-- iOS 13+
-- Android 8+
-- Web (como PWA)
-
-## 🚀 Quick Start
-
-### Requisitos previos
+## Desarrollo
 
 ```bash
-- Node.js v14 o superior
-- npm o yarn
-- Git (opcional)
-```
-
-### Instalación local
-
-```bash
-# 1. Clonar repositorio o descargar archivos
-git clone https://github.com/tuusuario/control-nutricion-pro.git
-cd control-nutricion-pro
-
-# 2. Instalar dependencias
 npm install
-
-# 3. Copiar archivo de configuración
-cp .env.example .env
-
-# 4. Instalar Capacitor
-npm install @capacitor/core @capacitor/cli
-
-# 5. Inicializar Capacitor (si no está hecho)
-npx cap init
-
-# 6. Iniciar servidor de desarrollo
 npm run dev
 ```
 
-La app estará disponible en `http://localhost:5173`
+Vite muestra en la terminal la URL local del servidor.
 
----
-
-## 🔧 Configuración por plataforma
-
-### Para iOS
+## Comprobaciones y compilación
 
 ```bash
-# Agregar plataforma iOS
-npx cap add ios
-
-# Build y sincronizar
+npm test
 npm run build
-npx cap sync ios
-
-# Abrir en Xcode
-npx cap open ios
+npm run preview
 ```
 
-**Requisitos:**
-- Mac con macOS Big Sur o superior
-- Xcode instalado
-- Cuenta de Developer Apple ($99/año)
+`npm test` ejecuta pruebas unitarias con el runner integrado de Node.js. `npm run build` genera la web de producción en `build/`.
 
-Ver guía completa en `GUIA_PUBLICACION_APP_STORE.md`
+## Aplicaciones nativas
 
-### Para Android
+Después de compilar la web:
 
 ```bash
-# Agregar plataforma Android
-npx cap add android
-
-# Build y sincronizar
-npm run build
-npx cap sync android
-
-# Abrir en Android Studio
-npx cap open android
+npm run sync
+npm run open:ios
+npm run open:android
 ```
 
-**Requisitos:**
-- Android Studio instalado
-- SDK Android
-- Keystore configurado
+El proyecto nativo de iOS está incluido y se ha actualizado a Capacitor 9. El paquete de Android está instalado, pero este repositorio no contiene una carpeta `android/`; por tanto, Android todavía no se puede sincronizar ni abrir desde aquí.
 
-Ver guía completa en `GUIA_PUBLICACION_APP_STORE.md`
+## Datos y servicios
 
----
+La aplicación utiliza Firebase Authentication para registro, inicio/cierre de sesión, verificación de correo y recuperación de contraseña. Los datos de alimentos, consumos, objetivos e historial se guardan por cuenta en Firestore, bajo `users/{uid}/data/{key}`. Firestore también mantiene una caché local para trabajar temporalmente sin conexión y sincronizar al recuperar conexión.
 
-## 📁 Estructura del proyecto
+Las cuentas nuevas comienzan con la lista de alimentos vacía; cada alimento añadido por el usuario se guarda en Firestore. Los objetivos iniciales están definidos en `src/App.jsx`.
 
-```
-control-nutricion-pro/
-├── src/
-│   ├── main.jsx                 # Entry point
-│   ├── App.jsx                  # Componente principal
-│   ├── App.css                  # Estilos globales
-│   ├── index.html               # HTML base
-│   ├── pages/
-│   │   ├── Dashboard.jsx
-│   │   ├── Registro.jsx
-│   │   ├── Alimentos.jsx
-│   │   ├── Objetivos.jsx
-│   │   └── Historial.jsx
-│   ├── hooks/
-│   │   └── useLocalStorage.js   # Persistencia de datos
-│   └── styles/
-│       ├── Dashboard.css
-│       ├── Registro.css
-│       ├── Alimentos.css
-│       ├── Objetivos.css
-│       └── Historial.css
-├── public/
-│   └── manifest.json            # PWA manifest
-├── package.json
-├── vite.config.js              # Configuración Vite
-├── capacitor.config.json       # Configuración Capacitor
-├── .env.example                # Variables de entorno
-└── README.md
+La política de privacidad del proyecto describe los flujos observados en el código y señala la información del responsable que debe confirmarse antes de publicarla: [`POLITICA_PRIVACIDAD.md`](./POLITICA_PRIVACIDAD.md).
+
+## Estructura principal
+
+```text
+src/
+  components/   Componentes compartidos
+  constants/    Constantes de la aplicación
+  context/      Contextos, incluida la sesión
+  hooks/        Hooks de React y persistencia
+  pages/        Pantallas principales
+  styles/       Estilos por pantalla
+  utils/        Funciones auxiliares
 ```
 
----
-
-## 💻 Scripts disponibles
-
-```bash
-# Desarrollo
-npm run dev              # Inicia servidor local (puerto 5173)
-
-# Build
-npm run build           # Compila para producción
-
-# Capacitor
-npm run sync            # Sincroniza con plataformas nativas
-npx cap open ios        # Abre Xcode
-npx cap open android    # Abre Android Studio
-
-# Testing
-npm run preview         # Previsualiza build de producción
-```
-
----
-
-## 🎯 Cómo usar la app
-
-### 1️⃣ Dashboard
-- Visualiza tu consumo diario
-- Ve barras de progreso por macro
-- Desglose de consumo por comida
-
-### 2️⃣ Registrar Consumo
-- Selecciona fecha, tipo de comida y alimento
-- Escribe cantidad en gramos
-- Ve automáticamente los macros
-- Registra con un click
-
-### 3️⃣ Base de Alimentos
-- Busca entre 87 alimentos incluidos
-- Agrega alimentos personalizados
-- Elimina alimentos que no necesites
-
-### 4️⃣ Mis Objetivos
-- Personaliza tus metas diarias
-- Fórmulas recomendadas por nivel de actividad
-- Ajusta según tu progreso
-
-### 5️⃣ Historial
-- Analiza tus registros por mes
-- Estadísticas promedio
-- Detalles de cada día
-
----
-
-## 📊 Datos y privacidad
-
-### ¿Dónde se guardan mis datos?
-
-**Localmente en tu dispositivo** - No tenemos servidores, no sincronizamos datos. Tú eres el único que accede a tu información.
-
-### ¿Qué datos recolectamos?
-
-**Ninguno** - La app funciona 100% offline. No enviamos datos a servidores.
-
-### ¿Puedo eliminar mis datos?
-
-**Sí** - Simplemente limpia la caché de la app o desinstálala. Todos tus datos se eliminan.
-
-Para más info: Ver `POLITICA_PRIVACIDAD.md`
-
----
-
-## 🐛 Reportar bugs
-
-¿Encontraste un error? 
-
-Abre un issue en GitHub:
-1. Ve a GitHub → Issues
-2. Click en "New Issue"
-3. Describe el problema
-4. Adjunta screenshots si es posible
-
-**Información útil:**
-- Tu SO (iOS/Android/Web)
-- Versión de la app
-- Pasos para reproducir
-
----
-
-## 💡 Sugerencias y features
-
-¿Ideas para nuevas funcionalidades?
-
-Abre una Discussion en GitHub o envía un email a:
-`soporte@controlnutricion.pro`
-
-**Ideas populares:**
-- Gráficas avanzadas (semana/mes)
-- Sincronización con Apple Health
-- Competencias con amigos
-- Planes nutricionales
-
----
-
-## 🛠️ Desarrollo avanzado
-
-### Agregar nuevo alimento a la BD
-
-En `App.jsx`, añade a la función `getDefaultFoods()`:
-
-```javascript
-{
-  name: 'Mi alimento',
-  kcal: 100,
-  protein: 20,
-  fats: 5,
-  carbs: 10,
-  fiber: 2
-}
-```
-
-### Cambiar colores
-
-En `App.css`, modifica las variables:
-
-```css
-:root {
-  --primary: #667eea;        /* Color principal */
-  --secondary: #764ba2;      /* Color secundario */
-  --success: #48bb78;        /* Verde (éxito) */
-  --danger: #f56565;         /* Rojo (peligro) */
-}
-```
-
-### Agregar nuevas páginas
-
-1. Crea componente en `src/pages/MiPagina.jsx`
-2. Importa en `App.jsx`
-3. Añade a tabs array
-4. Crea estilos en `src/styles/MiPagina.css`
-
----
-
-## 📈 Monetización
-
-Esta app está diseñada como **producto de pago** ($2.99 - $4.99).
-
-Alternativas de ingresos:
-- 💰 App de pago única (Recomendado)
-- 🎁 Freemium + compras in-app
-- 📊 Premium con más features
-
-Ver `ESTRATEGIA_MONETIZACION.md` para detalles.
-
----
-
-## 🚀 Publicación
-
-### Paso 1: Preparar
-
-```bash
-npm run build                    # Build final
-npx cap sync                     # Sincronizar plataformas
-```
-
-### Paso 2: iOS
-
-1. Abre Xcode: `npx cap open ios`
-2. Configura team y certificados
-3. Product → Archive
-4. Distribuir en App Store Connect
-
-Ver `GUIA_PUBLICACION_APP_STORE.md` sección iOS
-
-### Paso 3: Android
-
-1. Abre Android Studio: `npx cap open android`
-2. Build → Build Bundle(s)
-3. Sube AAB en Google Play Console
-
-Ver `GUIA_PUBLICACION_APP_STORE.md` sección Android
-
----
-
-## 📚 Recursos útiles
-
-### Documentación oficial
-
-- [React](https://react.dev)
-- [Capacitor](https://capacitorjs.com)
-- [Vite](https://vitejs.dev)
-
-### Herramientas recomendadas
-
-- [Figma](https://figma.com) - Diseño
-- [GitHub](https://github.com) - Versionado
-- [Sentry](https://sentry.io) - Error tracking (opcional)
-
-### Guías en este proyecto
-
-- `GUIA_PUBLICACION_APP_STORE.md` - Publicar en stores
-- `ESTRATEGIA_MONETIZACION.md` - Modelos de ingresos
-- `POLITICA_PRIVACIDAD.md` - Legal
-
----
-
-## 📝 Licencia
-
-MIT - Eres libre de usar, modificar y distribuir este código.
-
-Ver `LICENSE` para detalles completos.
-
----
-
-## 👥 Créditos
-
-- **Desarrollo**: Creado con React + Capacitor
-- **Datos**: 87 alimentos de fuentes españolas
-- **Diseño**: UI/UX responsive mobile-first
-
----
-
-## 💬 Soporte
-
-¿Preguntas? 
-
-📧 Email: `soporte@controlnutricion.pro`
-🐛 GitHub Issues: [Reportar bug](../../issues/new)
-💬 Discussions: [Hacer pregunta](../../discussions/new)
-
----
-
-## 🎉 ¿Útil?
-
-Si la app te ayuda, por favor:
-
-⭐ Dale una estrella en GitHub
-📱 Deja un review en App Store/Google Play
-🤝 Comparte con tus amigos
-💬 Da feedback en GitHub Issues
-
----
-
-**¡Gracias por usar Control Nutrición Pro! 🥗**
-
-Hecho con ❤️ para ayudarte a alcanzar tus objetivos nutricionales.
-
----
-
-**Última actualización**: Agosto 2024
-**Versión**: 1.0.0
+## Limitaciones conocidas
+
+- No hay cobertura automatizada de componentes ni pruebas de extremo a extremo.
+- El catálogo de alimentos aún está pendiente de definirse; las cuentas nuevas empiezan sin alimentos precargados.
+- Las secciones de la app y Firestore se cargan bajo demanda. El chunk diferido de Firestore supera los 500 kB minificados (aprox. 162 kB gzip); solo se solicita al entrar en la app autenticada.
+- La dependencia transitiva `tar` del Capacitor CLI se fija en la versión 8.0.2, que incluye la corrección de la alerta de seguridad. Las auditorías completa y de producción deben permanecer sin vulnerabilidades conocidas.
+- La compilación nativa de iOS se ha verificado con Xcode. No se ha podido validar Android porque falta el proyecto nativo `android/`.

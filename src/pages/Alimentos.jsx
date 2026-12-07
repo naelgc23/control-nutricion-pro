@@ -207,7 +207,7 @@ function Alimentos({ foods, setFoods }) {
         <div className="search-container">
           <input
             type="text"
-            placeholder="🔍 Buscar alimento..."
+            placeholder="Buscar alimento..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="search-input"
@@ -254,71 +254,77 @@ function Alimentos({ foods, setFoods }) {
 
         <p className="nutrition-reference">Valores nutricionales por 100 g</p>
 
-        <div className="table-container">
-          <table className="foods-table">
-            <thead>
-              <tr>
-                <th onClick={() => handleSort('name')} className="sortable-header">
-                  Alimento {sortConfig.key === 'name' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
-                </th>
-                <th onClick={() => handleSort('kcal')} className="sortable-header">
-                  Kcal {sortConfig.key === 'kcal' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
-                </th>
-                <th onClick={() => handleSort('protein')} className="sortable-header">
-                  Pro {sortConfig.key === 'protein' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
-                </th>
-                <th onClick={() => handleSort('fats')} className="sortable-header">
-                  Gra {sortConfig.key === 'fats' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
-                </th>
-                <th onClick={() => handleSort('carbs')} className="sortable-header">
-                  Hid {sortConfig.key === 'carbs' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
-                </th>
-                <th onClick={() => handleSort('fiber')} className="sortable-header">
-                  Fib {sortConfig.key === 'fiber' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
-                </th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredFoods.map((food) => {
-                const originalIndex = foods.findIndex(item => item === food);
-
-                return (
-                  <tr key={`${food.name}-${originalIndex}`}>
-                    <td>{food.name}</td>
-                    <td>{food.kcal}</td>
-                    <td>{food.protein}g</td>
-                    <td>{food.fats}g</td>
-                    <td>{food.carbs}g</td>
-                    <td>{food.fiber}g</td>
-                    <td>
-                      <div className="action-buttons">
-                        <button
-                          className="btn-edit"
-                          onClick={() => openEditModal(originalIndex)}
-                          title="Editar alimento"
-                        >
-                          ✎
-                        </button>
-                        <button
-                          className="delete-extra-button"
-                          onClick={() => confirmDeleteFood(originalIndex)}
-                          title="Eliminar alimento"
-                          aria-label={`Eliminar ${food.name}`}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
+        {foods.length === 0 ? (
+          <p className="empty-message">Todavía no has añadido alimentos. Usa «Agregar Alimento» para crear el primero.</p>
+        ) : (
+          <>
+            <div className="table-container">
+              <table className="foods-table">
+                <thead>
+                  <tr>
+                    <th onClick={() => handleSort('name')} className="sortable-header">
+                      Alimento {sortConfig.key === 'name' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                    </th>
+                    <th onClick={() => handleSort('kcal')} className="sortable-header">
+                      Kcal {sortConfig.key === 'kcal' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                    </th>
+                    <th onClick={() => handleSort('protein')} className="sortable-header">
+                      Pro {sortConfig.key === 'protein' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                    </th>
+                    <th onClick={() => handleSort('fats')} className="sortable-header">
+                      Gra {sortConfig.key === 'fats' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                    </th>
+                    <th onClick={() => handleSort('carbs')} className="sortable-header">
+                      Hid {sortConfig.key === 'carbs' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                    </th>
+                    <th onClick={() => handleSort('fiber')} className="sortable-header">
+                      Fib {sortConfig.key === 'fiber' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                    </th>
+                    <th>Acción</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody>
+                  {filteredFoods.map((food) => {
+                    const originalIndex = foods.findIndex(item => item === food);
 
-        {filteredFoods.length === 0 && (
-          <p className="empty-message">No se encontraron alimentos con ese filtro o búsqueda</p>
+                    return (
+                      <tr key={`${food.name}-${originalIndex}`}>
+                        <td>{food.name}</td>
+                        <td>{food.kcal}</td>
+                        <td>{food.protein}g</td>
+                        <td>{food.fats}g</td>
+                        <td>{food.carbs}g</td>
+                        <td>{food.fiber}g</td>
+                        <td>
+                          <div className="action-buttons">
+                            <button
+                              className="btn-edit"
+                              onClick={() => openEditModal(originalIndex)}
+                              title="Editar alimento"
+                            >
+                              ✎
+                            </button>
+                            <button
+                              className="delete-extra-button"
+                              onClick={() => confirmDeleteFood(originalIndex)}
+                              title="Eliminar alimento"
+                              aria-label={`Eliminar ${food.name}`}
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {filteredFoods.length === 0 && (
+              <p className="empty-message">No se encontraron alimentos con ese filtro o búsqueda</p>
+            )}
+          </>
         )}
       </div>
 

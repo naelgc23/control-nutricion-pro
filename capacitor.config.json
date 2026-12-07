@@ -2,7 +2,6 @@
   "appId": "com.nutricionpro.app",
   "appName": "Nutrack",
   "webDir": "build",
-  "bundledWebRuntime": false,
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 0

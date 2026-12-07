@@ -2,15 +2,14 @@ import React, { useState } from 'react'
 import Select from 'react-select'
 import { Trash2 } from 'lucide-react'
 import { MEAL_TYPES } from '../constants/mealTypes'
+import { NUTRITION_INPUT_FIELDS } from '../constants/nutritionFields'
+import { getLocalDateKey } from '../utils/date'
+import { calculateFoodNutrition } from '../utils/nutrition'
 import '../styles/Registro.css'
 
 export default function Registro({ foods, consumptions, setConsumptions }) {
   const currentDate = new Date()
-  const selectedDate = [
-    currentDate.getFullYear(),
-    String(currentDate.getMonth() + 1).padStart(2, '0'),
-    String(currentDate.getDate()).padStart(2, '0')
-  ].join('-')
+  const selectedDate = getLocalDateKey(currentDate)
   const displayDate = currentDate.toLocaleDateString('es-ES', {
     day: 'numeric',
     month: 'long',
@@ -32,14 +31,6 @@ export default function Registro({ foods, consumptions, setConsumptions }) {
 
   const mealTypes = MEAL_TYPES
   const isCustomMeal = selectedMeal === 'Plato libre'
-  const customMacroFields = [
-    { key: 'kcal', label: 'Kcal', step: '1' },
-    { key: 'protein', label: 'Proteína (g)', step: '0.1' },
-    { key: 'fats', label: 'Grasas (g)', step: '0.1' },
-    { key: 'carbs', label: 'Hidratos (g)', step: '0.1' },
-    { key: 'fiber', label: 'Fibra (g)', step: '0.1' }
-  ]
-
   // Convertir alimentos a formato react-select
   const foodOptions = foods.map(food => ({
     value: food.name,
@@ -60,7 +51,7 @@ export default function Registro({ foods, consumptions, setConsumptions }) {
         errors.push('nombre del plato')
       }
 
-      customMacroFields.forEach(({ key, label }) => {
+      NUTRITION_INPUT_FIELDS.forEach(({ key, label }) => {
         const value = customMacros[key]
         if (value === '' || !Number.isFinite(Number(value)) || Number(value) < 0) {
           errors.push(label)
@@ -95,12 +86,11 @@ export default function Registro({ foods, consumptions, setConsumptions }) {
         meal: selectedMeal,
         foodName: customMealName.trim(),
         grams: null,
-        ...Object.fromEntries(customMacroFields.map(({ key }) => [key, Number(customMacros[key])]))
+        ...Object.fromEntries(NUTRITION_INPUT_FIELDS.map(({ key }) => [key, Number(customMacros[key])]))
       }
     } else {
       const food = selectedFood.food
       const consumedGrams = parseFloat(grams)
-      const multiplier = consumedGrams / 100
 
       newConsumption = {
         id: Date.now(),
@@ -108,11 +98,7 @@ export default function Registro({ foods, consumptions, setConsumptions }) {
         meal: selectedMeal,
         foodName: food.name,
         grams: consumedGrams,
-        kcal: Math.round(food.kcal * multiplier),
-        protein: Math.round(food.protein * multiplier * 10) / 10,
-        fats: Math.round(food.fats * multiplier * 10) / 10,
-        carbs: Math.round(food.carbs * multiplier * 10) / 10,
-        fiber: Math.round(food.fiber * multiplier * 10) / 10
+        ...calculateFoodNutrition(food, consumedGrams)
       }
     }
 
@@ -147,6 +133,9 @@ export default function Registro({ foods, consumptions, setConsumptions }) {
     ...Object.keys(mealsByType).filter(mealType => !mealTypes.includes(mealType))
   ]
   const selectedFoodData = selectedFood?.food
+  const nutrientPreview = selectedFoodData && grams
+    ? calculateFoodNutrition(selectedFoodData, grams)
+    : null
 
   const customStyles = {
     control: (base, state) => ({
@@ -243,7 +232,7 @@ export default function Registro({ foods, consumptions, setConsumptions }) {
             />
           </div>
           <div className="custom-macros-grid">
-            {customMacroFields.map(({ key, label, step }) => (
+            {NUTRITION_INPUT_FIELDS.map(({ key, label, step }) => (
               <div className="form-group" key={key}>
                 <label htmlFor={`custom-${key}`}>{label}</label>
                 <input
@@ -306,24 +295,24 @@ export default function Registro({ foods, consumptions, setConsumptions }) {
         </>
       )}
 
-      {selectedFoodData && grams && (
+      {nutrientPreview && (
         <div className="nutrient-info">
           <p>Macros para {grams}g de {selectedFood.value}:</p>
           <div className="nutrient-grid">
             <div>
-              <strong>{Math.round(selectedFoodData.kcal * (grams / 100))}</strong> kcal
+              <strong>{nutrientPreview.kcal}</strong> kcal
             </div>
             <div>
-              <strong>{Math.round(selectedFoodData.protein * (grams / 100) * 10) / 10}</strong> g proteína
+              <strong>{nutrientPreview.protein}</strong> g proteína
             </div>
             <div>
-              <strong>{Math.round(selectedFoodData.fats * (grams / 100) * 10) / 10}</strong> g grasas
+              <strong>{nutrientPreview.fats}</strong> g grasas
             </div>
             <div>
-              <strong>{Math.round(selectedFoodData.carbs * (grams / 100) * 10) / 10}</strong> g carbs
+              <strong>{nutrientPreview.carbs}</strong> g carbs
             </div>
             <div>
-              <strong>{Math.round((selectedFoodData.fiber || 0) * (grams / 100) * 10) / 10}</strong> g fibra
+              <strong>{nutrientPreview.fiber}</strong> g fibra
             </div>
           </div>
         </div>
