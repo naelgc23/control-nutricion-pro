@@ -13,10 +13,11 @@
 - Caché local de Firestore para uso temporal sin conexión.
 - Pantallas de resumen diario, registro, alimentos y objetivos; existe además el componente de historial aunque no aparece en la navegación principal actual.
 - Exportación/compartición del resumen en PDF.
+- Recordatorios locales opcionales para desayuno, comida y cena, configurables por hora y día en cada dispositivo; al tocar un aviso se abre «Registrar».
 
 ## Calidad y verificación
 
-- `npm test`: pruebas unitarias de fechas locales, semanas y cuadrículas del calendario, cálculo nutricional, promedios mensuales y por intervalo del dashboard, historial de objetivos, orden de comidas y estructura del catálogo inicial mediante el runner integrado de Node.js.
+- `npm test`: pruebas unitarias de fechas locales, semanas y cuadrículas del calendario, recordatorios locales, cálculo nutricional, promedios mensuales y por intervalo del dashboard, historial de objetivos y orden de comidas mediante el runner integrado de Node.js.
 - `npm run build`: compilación de producción con Vite.
 - Compilación nativa de iOS verificada con Xcode 27.1; Android no se puede validar mientras no exista su proyecto nativo.
 - Aún no hay pruebas automatizadas de interfaz, integración con Firebase ni flujos completos en navegador/dispositivo.

@@ -45,6 +45,8 @@ La aplicación utiliza Firebase Authentication para registro, inicio/cierre de s
 
 Las cuentas nuevas comienzan con la lista de alimentos vacía; cada alimento añadido por el usuario se guarda en Firestore. Los objetivos iniciales están definidos en `src/App.jsx`.
 
+En la pantalla de objetivos se pueden configurar recordatorios locales independientes para desayuno, comida y cena. Empiezan desactivados, usan horarios sugeridos de 08:00, 14:00 y 21:00, y se guardan solo en el dispositivo donde se configuran. Al tocar una notificación, la app abre «Registrar».
+
 La política de privacidad del proyecto describe los flujos observados en el código y señala la información del responsable que debe confirmarse antes de publicarla: [`POLITICA_PRIVACIDAD.md`](./POLITICA_PRIVACIDAD.md).
 
 ## Estructura principal

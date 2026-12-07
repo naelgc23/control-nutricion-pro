@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
+import MealReminderSettings from '../components/MealReminderSettings';
 import '../styles/Objetivos.css';
 
 const MACRO_GOALS = [
-  { key: 'protein', label: 'Proteína', color: '#ff375f' },
-  { key: 'fats', label: 'Grasas', color: '#ffd60a' },
-  { key: 'carbs', label: 'Hidratos', color: '#64d2ff' },
-  { key: 'fiber', label: 'Fibra', color: '#30d158' }
+  { key: 'protein', label: 'Proteína', color: '#5CCBFF' },
+  { key: 'fats', label: 'Grasas', color: '#FFE600' },
+  { key: 'carbs', label: 'Hidratos', color: '#F472B6' },
+  { key: 'fiber', label: 'Fibra', color: '#00E65B' }
 ];
 
 function Objetivos({ goals, setGoals, goalsReady = true }) {
@@ -54,7 +55,11 @@ function Objetivos({ goals, setGoals, goalsReady = true }) {
           <h2>Mis objetivos</h2>
         </header>
 
-        <label className="goal-tile calorie-goal-tile" htmlFor="goal-calories">
+        <label
+          className="goal-tile calorie-goal-tile"
+          htmlFor="goal-calories"
+          style={{ '--goal-color': '#9B3DFF' }}
+        >
           <span className="goal-label">Calorías</span>
           <span className="goal-input-row">
             <input
@@ -101,6 +106,8 @@ function Objetivos({ goals, setGoals, goalsReady = true }) {
           {saving ? 'Guardando…' : 'Guardar objetivos'}
         </button>
       </section>
+
+      <MealReminderSettings />
 
       <section className="goal-guidance">
         <details className="goal-guidance-panel">

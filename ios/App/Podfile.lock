@@ -3,6 +3,8 @@ PODS:
   - CapacitorFilesystem (9.0.0):
     - Capacitor
     - IONFilesystemLib (= 2.0.1)
+  - CapacitorLocalNotifications (9.0.0):
+    - Capacitor
   - CapacitorShare (9.0.2):
     - Capacitor
   - IONFilesystemLib (2.0.1)
@@ -10,6 +12,7 @@ PODS:
 DEPENDENCIES:
   - "Capacitor (from `../../node_modules/@capacitor/ios`)"
   - "CapacitorFilesystem (from `../../node_modules/@capacitor/filesystem`)"
+  - "CapacitorLocalNotifications (from `../../node_modules/@capacitor/local-notifications`)"
   - "CapacitorShare (from `../../node_modules/@capacitor/share`)"
 
 SPEC REPOS:
@@ -21,15 +24,18 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/ios"
   CapacitorFilesystem:
     :path: "../../node_modules/@capacitor/filesystem"
+  CapacitorLocalNotifications:
+    :path: "../../node_modules/@capacitor/local-notifications"
   CapacitorShare:
     :path: "../../node_modules/@capacitor/share"
 
 SPEC CHECKSUMS:
   Capacitor: 8452a7a15cf2fedc0c3788745e1136e9b87bce42
   CapacitorFilesystem: a8855b604ae1228e6a2239a7e362e9327d58e51f
+  CapacitorLocalNotifications: b63ffd9b9a9bd7dd253efbaece6865848ae370c5
   CapacitorShare: acfea262a5272b101b13a8ab1d69582a1d9237bb
   IONFilesystemLib: 306469e4c563f61de82d7bca2bbfed9e64d1b2d2
 
-PODFILE CHECKSUM: 4a66e9bd0e6617ace993eecb0421c3600486355f
+PODFILE CHECKSUM: 5aaa8c7343dca07b35362a4430aab5a3dc0234b5
 
 COCOAPODS: 1.17.0

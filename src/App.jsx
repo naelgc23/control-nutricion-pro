@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 import packageJson from '../package.json';
 import { Home, ClipboardList, Utensils, Target } from 'lucide-react';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -53,6 +54,37 @@ function App() {
   useEffect(() => {
     appRef.current?.scrollTo(0, 0);
   }, [activeTab]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+
+    let cancelled = false;
+    let listener;
+    import('@capacitor/local-notifications')
+      .then(({ LocalNotifications }) => LocalNotifications.addListener(
+        'localNotificationActionPerformed',
+        ({ notification }) => {
+          if (notification.extra?.destination === 'registro') {
+            setActiveTab('registro');
+          }
+        }
+      ))
+      .then(handle => {
+        if (cancelled) {
+          handle.remove();
+          return;
+        }
+        listener = handle;
+      })
+      .catch(error => {
+        console.error('No se pudo registrar la acción de los recordatorios locales.', error);
+      });
+
+    return () => {
+      cancelled = true;
+      listener?.remove();
+    };
+  }, []);
 
   const tabs = [
     { id: 'dashboard', label: 'Hoy', Icon: Home, component: Dashboard },
