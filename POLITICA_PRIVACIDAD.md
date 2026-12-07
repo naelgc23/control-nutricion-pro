@@ -1,79 +1,95 @@
 # Política de privacidad de Nutrack
 
-**Borrador técnico; requiere revisión del responsable y asesoramiento legal antes de publicarse.**
+**Estado: texto preparado para publicación; el responsable debe comprobar su exactitud y revisar los requisitos legales de los países de distribución.**
 
 **Última revisión técnica:** 7 de diciembre de 2026.
 
-Esta política resume los tratamientos observables en el código actual. No constituye una confirmación de cumplimiento legal. Antes de publicar, el responsable debe completar y verificar su identidad, datos de contacto, ubicación, plazos de conservación, configuración de Firebase y demás obligaciones aplicables.
+Esta política describe los tratamientos observados en la versión actual de Nutrack. La app está destinada al público general y no solicita ni comprueba la edad. El responsable debe revisar las obligaciones de privacidad y protección de menores aplicables en cada país antes de ofrecerla allí.
 
-## Responsable
+## 1. Responsable y contacto
 
-- **Responsable del tratamiento:** pendiente de confirmar.
-- **Contacto de privacidad:** pendiente de confirmar.
-- **Ubicación/domicilio:** pendiente de confirmar.
+- **Responsable:** Nael Georges Chehade, persona física.
+- **Correo para privacidad y soporte:** nutrack.privacidad@gmail.com.
+- **Domicilio postal:** no publicado en esta política.
+- **Ámbito previsto:** disponibilidad internacional, sujeto a las restricciones de la tienda y a la normativa aplicable en cada país.
 
-No publicar esta política con esos campos pendientes.
+El responsable debe mantener operativo el correo indicado y atender las consultas recibidas.
 
-## Datos tratados
+## 2. Datos que trata la aplicación
 
-### Cuenta
+### Datos de cuenta
 
-El usuario puede registrarse e iniciar sesión con correo y contraseña mediante Firebase Authentication. La aplicación también utiliza el identificador de usuario de Firebase para asociar los datos a su cuenta y gestiona la verificación de correo y los correos de recuperación de contraseña.
+Al registrarse o iniciar sesión, Firebase Authentication trata la dirección de correo electrónico, una credencial de autenticación y un identificador de usuario. Nutrack ofrece verificación de correo, inicio y cierre de sesión, recuperación de contraseña y eliminación de cuenta. La contraseña no se guarda en los documentos de datos de Nutrack.
 
-El último correo utilizado se guarda en el almacenamiento local del navegador/dispositivo para facilitar el siguiente inicio de sesión.
+El último correo utilizado puede guardarse en el almacenamiento local del dispositivo para facilitar el siguiente inicio de sesión.
 
-### Datos de la aplicación
+### Datos introducidos en Nutrack
 
-La aplicación guarda en Firestore, asociados al identificador de cuenta:
+La app guarda en Cloud Firestore, asociados al identificador de la cuenta:
 
-- Alimentos personalizados o cambios en la lista de alimentos.
+- Alimentos personalizados y sus valores nutricionales.
 - Consumos, cantidades, fechas y tipos de comida.
-- Objetivos actuales e historial de cambios de objetivos.
-- Registros diarios, incluidos hábitos y calorías quemadas.
+- Objetivos nutricionales e historial de cambios.
+- Registros diarios, hábitos y calorías quemadas.
 
-El código guarda cada conjunto como JSON en documentos bajo `users/{uid}/data/{key}`. Firestore mantiene además una caché local para facilitar el uso temporal sin conexión y sincroniza los cambios al recuperar conexión.
+Estos datos describen alimentación y hábitos y, según el contexto, podrían revelar información relacionada con la salud. El usuario decide qué información introduce.
 
-Algunos datos pueden conservarse en almacenamiento local heredado por compatibilidad y migración. El correo más reciente se guarda localmente. El PDF generado puede compartirse por acción explícita del usuario mediante las funciones de compartir del dispositivo.
+### Datos guardados solo en el dispositivo
 
-## Finalidades
+- Preferencias de recordatorios locales de desayuno, comida y cena, incluidos horarios y días elegidos. Son opcionales y no se sincronizan con Firestore según la implementación actual.
+- El último correo usado para iniciar sesión.
+- Caché local de Firestore para facilitar el uso temporal sin conexión.
 
-- Crear y mantener la sesión de la cuenta.
-- Guardar y sincronizar los datos introducidos por el usuario.
-- Mostrar cálculos, objetivos, resúmenes e historial.
-- Permitir restablecer contraseña, verificar correo y eliminar la cuenta.
-- Generar un PDF cuando el usuario solicita exportar o compartirlo.
+Los recordatorios se programan en el sistema operativo del dispositivo. La app no los envía a un servidor de Nutrack.
 
-## Proveedores y comunicaciones
+### Exportación
 
-La aplicación se integra con Firebase Authentication y Cloud Firestore, servicios de Google Firebase configurados en el proyecto. El registro, verificación y recuperación de contraseña implican comunicaciones por correo gestionadas por Firebase.
+Cuando el usuario solicita exportar o compartir el resumen, la app genera un PDF y utiliza la función de compartir del dispositivo. El usuario elige si lo comparte y con qué aplicación o destinatario.
 
-La configuración del proyecto identifica el proyecto Firebase `appnutrack`. El responsable debe confirmar la región efectiva, condiciones del servicio, subencargados, transferencias internacionales y plazos aplicables en su configuración y contrato vigentes.
+## 3. Finalidades y bases jurídicas
 
-No se debe interpretar esta lista como una auditoría de red completa ni como una afirmación de que no existan otros tratamientos en servicios externos.
+Nutrack trata los datos para crear y mantener la cuenta, guardar y sincronizar la información introducida, mostrar cálculos y resúmenes, gestionar la recuperación y verificación de la cuenta, atender la eliminación solicitada y generar una exportación cuando el usuario la pide.
 
-## Conservación y seguridad
+El tratamiento es necesario para prestar las funciones que el usuario solicita al crear una cuenta y usar Nutrack. Cuando la normativa exija consentimiento u otra base jurídica específica —por ejemplo, para datos de salud o de menores— el responsable deberá obtenerla antes de tratar esos datos en el territorio correspondiente. Los permisos de notificación del sistema operativo son opcionales y se solicitan cuando el usuario activa el primer recordatorio.
 
-Los datos asociados a la cuenta se conservan hasta que el usuario los elimina o solicita eliminar su cuenta, sujeto a las copias, registros y plazos que el proveedor pueda conservar según su configuración y condiciones. El comportamiento exacto de backups y retención debe confirmarse con la configuración del proyecto Firebase.
+## 4. Proveedores y transferencias
 
-La app requiere una conexión para autenticación y sincronización; la caché permite operaciones locales temporalmente sin conexión. No afirmamos aquí medidas de cifrado, certificaciones o cumplimiento que no se hayan verificado.
+La app utiliza Firebase Authentication y Cloud Firestore, servicios de Google Firebase configurados para el proyecto. Google puede tratar datos técnicos necesarios para prestar, proteger y mantener esos servicios conforme a la configuración, contratos y documentación aplicables.
 
-## Eliminación de cuenta y datos
+Los datos pueden procesarse en los países donde Google o sus proveedores prestan servicios. El responsable debe mantener verificadas la región de Firestore, las condiciones de Google, los subencargados y las garantías aplicables a transferencias internacionales.
 
-La interfaz ofrece una opción para eliminar la cuenta. El código vuelve a autenticar al usuario, elimina los documentos de datos que encuentra en la colección `users/{uid}/data` y después solicita a Firebase Auth eliminar la cuenta. También intenta limpiar el almacenamiento local del dispositivo.
+En el código de cliente revisado no se encontró integración explícita con herramientas de publicidad o analítica. Esta observación no sustituye una revisión de las configuraciones de Firebase, del alojamiento web, de los sistemas operativos ni de los servicios de terceros.
 
-Si una operación falla, puede que la eliminación no se complete por entero. La política final debe indicar un canal de contacto para solicitar ayuda y aclarar los plazos aplicables y las posibles copias retenidas por proveedores.
+## 5. Conservación
 
-## Derechos y contacto
+Los datos de cuenta y los documentos de Nutrack se conservan mientras la cuenta siga activa o hasta que se solicite su eliminación, salvo los plazos de conservación que resulten legalmente aplicables. Google puede conservar copias de seguridad, registros técnicos u otros datos conforme a su configuración y condiciones; el responsable debe verificar esos plazos.
 
-Las personas pueden ejercer los derechos que les reconozca la normativa aplicable y formular consultas mediante el contacto de privacidad que el responsable debe completar antes de publicar esta política.
+Las preferencias de recordatorios y el último correo permanecen en el almacenamiento local hasta que se eliminen los datos de la app o se borre el almacenamiento del dispositivo. La caché sin conexión también puede permanecer en el dispositivo según la gestión de almacenamiento del sistema y de Firestore.
 
-## Cambios
+## 6. Seguridad
 
-Esta política debe actualizarse cuando cambien los datos tratados, los proveedores o las finalidades. La fecha de revisión debe reflejar la versión que se publique.
+Los datos sincronizados se guardan en Firebase/Firestore y la app los asocia al identificador de cada cuenta. El responsable debe verificar las reglas de seguridad de Firestore, la configuración de Firebase, los accesos administrativos y las medidas contractuales y técnicas vigentes. Esta política no afirma certificaciones, cifrado específico ni medidas que no se hayan comprobado.
 
-## Lista de publicación pendiente
+## 7. Eliminación de cuenta y datos
 
-- Identificar al responsable real y facilitar un contacto operativo.
-- Confirmar la región de Firebase, configuración de Auth/Firestore, reglas de acceso, retención y condiciones aplicables.
-- Revisar requisitos legales para los países y tiendas donde se distribuya la aplicación.
-- Publicar solo afirmaciones verificadas sobre derechos, seguridad, copias, transferencias y conservación.
+La app ofrece una opción para eliminar la cuenta. El flujo actual solicita la contraseña para volver a autenticar al usuario, elimina los documentos que encuentra en `users/{uid}/data` y después solicita a Firebase Authentication eliminar la cuenta. También intenta limpiar el almacenamiento local del dispositivo en el que se realiza la operación.
+
+El borrado del almacenamiento local de la app no garantiza por sí solo la eliminación inmediata de la caché persistente de Firestore en ese dispositivo ni en otros dispositivos donde se haya usado la cuenta. Las copias y registros que mantenga el proveedor pueden estar sujetos a sus propios plazos. Si se produce un error durante el proceso, la eliminación puede quedar incompleta; el usuario debe poder contactar con el responsable mediante el correo indicado en esta política.
+
+## 8. Derechos y consultas
+
+Las personas pueden solicitar acceso, rectificación, supresión, limitación u oposición al tratamiento, portabilidad o retirar un consentimiento cuando esos derechos sean aplicables conforme a la normativa de su país. También pueden presentar reclamaciones ante la autoridad competente. Para consultas o solicitudes, pueden escribir al correo indicado en la sección 1.
+
+## 9. Público general y menores
+
+Nutrack está destinada al público general. La app no solicita ni verifica la fecha de nacimiento y no aplica un bloqueo por edad. Esto no sustituye los requisitos de consentimiento parental, edad mínima u otras garantías que puedan exigir las leyes locales para el uso de servicios digitales o el tratamiento de datos de menores. El responsable debe cumplir las obligaciones aplicables en cada territorio.
+
+## 10. Cambios en esta política
+
+Esta política se actualizará cuando cambien los datos tratados, las finalidades, los proveedores o los requisitos aplicables. La fecha de revisión se actualizará al publicar cada versión.
+
+## Revisión operativa
+
+- Mantener actualizado el correo de contacto.
+- Revisar periódicamente las prácticas de la app, Firebase y los requisitos legales en los mercados donde se ofrezca.
+- Actualizar esta política si cambian los datos, finalidades o proveedores.

@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "nutrack-privacy",
+    "public": "docs/privacy",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

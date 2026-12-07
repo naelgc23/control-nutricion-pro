@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Política de privacidad de Nutrack.">
+    <meta name="color-scheme" content="dark">
+    <title>Política de privacidad — Nutrack</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #0b0c0f;
+        color: #f5f5f7;
+      }
+
+      body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 22px 72px;
+        line-height: 1.65;
+      }
+
+      h1, h2 { line-height: 1.25; }
+      h1 { font-size: clamp(2rem, 7vw, 2.8rem); }
+      h2 { margin-top: 2rem; font-size: 1.25rem; }
+      p, li { color: #c8c9ce; }
+      a { color: #64d2ff; }
+      .brand { color: #64d2ff; font-weight: 700; }
+      footer { margin-top: 3rem; border-top: 1px solid #30333a; padding-top: 1rem; color: #92949b; font-size: .9rem; }
+
+      @media (max-width: 480px) {
+        body { padding: 32px 18px 56px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p class="brand">Nutrack</p>
+      <h1>Política de privacidad</h1>
+      <p>Última actualización: 7 de diciembre de 2026.</p>
+    </header>
+
+    <main>
+      <p>Esta política explica qué información trata Nutrack, para qué se utiliza y cómo contactar con el responsable. Se aplica a la aplicación Nutrack para iOS y a sus servicios asociados.</p>
+
+      <h2>Responsable y contacto</h2>
+      <p>El responsable del tratamiento es <strong>Nael Georges Chehade</strong>.</p>
+      <p>Para consultas de privacidad, solicitudes o soporte, escribe a <a href="mailto:nutrack.privacidad@gmail.com">nutrack.privacidad@gmail.com</a>.</p>
+
+      <h2>Información tratada</h2>
+      <ul>
+        <li><strong>Cuenta:</strong> correo electrónico, identificador de usuario y credencial gestionada por Firebase Authentication. La app permite registro, inicio/cierre de sesión, verificación del correo, recuperación de contraseña y eliminación de cuenta.</li>
+        <li><strong>Datos de Nutrack:</strong> alimentos y valores nutricionales añadidos, consumos, cantidades, fechas, tipos de comida, objetivos, historial de objetivos, hábitos y calorías quemadas. Se asocian a la cuenta en Cloud Firestore.</li>
+        <li><strong>Almacenamiento local:</strong> el último correo introducido, caché de Firestore para uso temporal sin conexión y preferencias de recordatorios locales. Las preferencias de recordatorios se guardan en el dispositivo y no se sincronizan con la cuenta.</li>
+        <li><strong>Exportación:</strong> si solicitas compartir un resumen, la app genera un PDF y abre la función de compartir del dispositivo. Tú eliges si lo compartes y con qué aplicación o destinatario.</li>
+      </ul>
+      <p>Los datos sobre alimentación y hábitos podrían revelar información relacionada con la salud. Introduce solo la información que quieras guardar en tu cuenta.</p>
+
+      <h2>Finalidades</h2>
+      <p>La información se utiliza para crear y mantener la cuenta, guardar y sincronizar tus datos, mostrar cálculos y resúmenes, gestionar la recuperación y verificación de la cuenta y proporcionar exportaciones solicitadas por ti.</p>
+
+      <h2>Proveedores y transferencias</h2>
+      <p>Nutrack utiliza Firebase Authentication y Cloud Firestore, servicios de Google Firebase, para autenticar cuentas y guardar/sincronizar datos. Google y sus proveedores pueden procesar información técnica necesaria para prestar esos servicios en los países donde operan, de acuerdo con sus condiciones y garantías aplicables.</p>
+
+      <h2>Conservación</h2>
+      <p>Los datos de cuenta y los documentos de Nutrack se conservan mientras la cuenta esté activa o hasta que solicites eliminarla, salvo los plazos legales o técnicos aplicables. El proveedor puede mantener copias de seguridad o registros durante los plazos que correspondan. Los datos locales permanecen en el dispositivo hasta que se borren los datos de la app o el almacenamiento del dispositivo.</p>
+
+      <h2>Seguridad</h2>
+      <p>Los datos sincronizados se guardan en Firebase/Firestore y se asocian al identificador de tu cuenta. Google publica información sobre las medidas de seguridad de sus servicios; la protección de la información también depende de la configuración de Firebase y de las reglas de acceso del proyecto.</p>
+
+      <h2>Eliminación de cuenta</h2>
+      <p>Puedes solicitar la eliminación desde la app. El flujo vuelve a autenticarte, elimina los documentos de datos de la cuenta que encuentra en Firestore y solicita a Firebase Authentication eliminar la cuenta. También intenta limpiar el almacenamiento local del dispositivo en el que se realiza la operación. La caché sin conexión de Firestore en ese u otros dispositivos, así como las copias de respaldo del proveedor, pueden no eliminarse inmediatamente. Si ocurre un error, contacta con el responsable usando el correo indicado arriba.</p>
+
+      <h2>Tus derechos</h2>
+      <p>Puedes solicitar acceso, rectificación, supresión, limitación u oposición al tratamiento, portabilidad o retirar un consentimiento cuando esos derechos sean aplicables conforme a la normativa de tu país. También puedes presentar una reclamación ante la autoridad de protección de datos competente. Para ejercer tus derechos, escribe a <a href="mailto:nutrack.privacidad@gmail.com">nutrack.privacidad@gmail.com</a>.</p>
+
+      <h2>Público general y menores</h2>
+      <p>Nutrack está destinada al público general. La app no solicita ni verifica la fecha de nacimiento ni aplica un bloqueo por edad. Esto no elimina los requisitos de consentimiento parental, edad mínima u otras garantías que las leyes locales puedan exigir para el uso de servicios digitales o el tratamiento de datos de menores. El responsable atiende las obligaciones aplicables en cada territorio.</p>
+
+      <h2>Cambios</h2>
+      <p>Esta política puede actualizarse si cambian la app, los datos tratados, las finalidades, los proveedores o los requisitos aplicables. La fecha de actualización se indicará al principio de esta página.</p>
+    </main>
+
+    <footer>
+      <p>© Nutrack</p>
+    </footer>
+  </body>
+</html>

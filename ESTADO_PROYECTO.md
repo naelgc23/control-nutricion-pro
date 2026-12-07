@@ -32,4 +32,4 @@
 - Verificar que la fijación de `tar` se mantiene compatible cuando se actualice Capacitor CLI.
 - Crear o recuperar el proyecto nativo de Android antes de validar esa plataforma.
 - Definir el catálogo inicial de alimentos y verificar sus valores nutricionales con fuentes acordadas.
-- Completar y validar los datos reales del responsable y contacto en la política de privacidad antes de publicarla.
+- Publicar la política desde `docs/privacy/` con GitHub Pages y revisar sus obligaciones locales antes de distribuir en cada mercado.
